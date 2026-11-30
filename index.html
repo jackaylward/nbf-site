@@ -3775,6 +3775,13 @@ const DL_SEEDS = [{
     x_causeInfo: "Tower crane out of service from 12:15 to 13:20 on Friday 27 November 2026, with the concrete on site from 12:00, and again from 15:40 to 15:55",
     x_days: "27/11/2026 15:40 to 15:55",
     x_co: "JJ Rhatigan", x_effect: "No tower crane lifts available to NBF from 12:15 to 13:20 (1 hour 5 minutes). The concrete, on site from 12:00, was held until the first load went out at 13:20. No tower crane lifts again from 15:40 to 15:55 (15 minutes), 1 hour 20 minutes in total. NBF reserves its entitlement to an extension of time and to recover any associated costs"},
+}, {
+  key: "dlSeed20261128tower", id: "dw-dl-2026-11-28-tower", date: "2026-11-28", start: "09:00", end: "13:00", copyFrom: "-", photos: [],
+  location: "Site: tower crane",
+  work: "On Saturday 28 November 2026 work started at 08:00. Between 08:00 and 09:00 the tower crane stopped working twice, and NBF got only 2 lifts with it. From 09:00 the tower crane stopped working for the rest of the working day, to 13:00, and NBF could not carry out any further lifts. As shown in the attached photographs.",
+  det: {x_zone: "", x_cause: "Crane breakdown",
+    x_causeInfo: "Tower crane stopped twice between 08:00 and 09:00, then out of service from 09:00 for the rest of the working day on Saturday 28 November 2026",
+    x_co: "JJ Rhatigan", x_effect: "Only 2 lifts for NBF in the first hour (08:00 to 09:00), with the tower crane stopping twice in that hour, and no tower crane lifts from 09:00 to 13:00 (4 hours). NBF reserves its entitlement to an extension of time and to recover any associated costs"},
 }];
 async function seedCraneDelays(){
   try{ if (S.dlSeeding || !RS("dayworks") || !RS("dayworks").list) return; }catch(e){ return; }
