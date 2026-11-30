@@ -2667,7 +2667,7 @@ async function loadRecords(kind, quiet){
     cacheSet("records:" + kind, st.list);
     // moveSiteRecords() was a one-off and is switched off
     if (kind === "works") seedDailyRecords();
-    if (kind === "dayworks"){ unmoveLadderRecord(); seedVariations().then(patchWall70).then(patchFrameW33).then(oneOffFixes14Oct).then(seedCraneDelays).then(patchProtestDelay).then(rewordSeeded).then(rewordR115).then(patchInfill150).then(dropStaleRewords).then(stripValuingAll).then(kangoAll).then(patchB3bSteel).then(patchBoxOutsW13).then(patchKGuardLen).then(patchKGuardZ1).then(patchCorbelVictor).then(dropWall111Delay).then(patchShutterBeforeAfter).then(patchShutterDates).then(patchShutterQty).then(patchConcrete13Crew).then(patchCrane23End).then(patchCrane23AllDay).then(patchExpJoint24).then(patchCrane23Mobile).then(patchCrane23BlackHat).then(patchCrane23Day2).then(patchCrane23Wall51).then(patchCrane23Cages).then(patchBoltsCornel).then(patchCrane23Back).then(patchTower27End).then(patchTower27Second).then(patchCrane23Wed); }
+    if (kind === "dayworks"){ unmoveLadderRecord(); seedVariations().then(patchWall70).then(patchFrameW33).then(oneOffFixes14Oct).then(seedCraneDelays).then(patchProtestDelay).then(rewordSeeded).then(rewordR115).then(patchInfill150).then(dropStaleRewords).then(stripValuingAll).then(kangoAll).then(patchB3bSteel).then(patchBoxOutsW13).then(patchKGuardLen).then(patchKGuardZ1).then(patchCorbelVictor).then(dropWall111Delay).then(patchShutterBeforeAfter).then(patchShutterDates).then(patchShutterQty).then(patchConcrete13Crew).then(patchCrane23End).then(patchCrane23AllDay).then(patchExpJoint24).then(patchCrane23Mobile).then(patchCrane23BlackHat).then(patchCrane23Day2).then(patchCrane23Wall51).then(patchCrane23Cages).then(patchBoltsCornel).then(patchCrane23Back).then(patchTower27End).then(patchTower27Second).then(patchCrane23Wed).then(patchMobile27Split); }
   }catch(e){
     st.loadFailed = !st.list;
     if (!quiet) connectionTrouble();
@@ -3581,6 +3581,25 @@ async function patchTower27End(){
     if (S.view === "dayworks") render();
   }catch(e){}
 }
+async function patchMobile27Split(){
+  try{
+    if (!RS("dayworks") || !RS("dayworks").list || await kvGet("fixMobile27Split")) return;
+    const K = KINDS.dayworks, v = DL_SEEDS.find(x => x.key === "dlSeed20261127mobile");
+    const r = mergedRecords("dayworks").find(x => x.id === v.id);
+    if (!r) return;
+    if (/not counted again here/.test(String(r.description || ""))){ await kvSet("fixMobile27Split", true); return; }
+    const rec = {};
+    K.textFields.forEach(k => rec[k] = r[k] == null ? "" : r[k]);
+    ["chippies", "fixers", "operatives"].forEach(k => rec[k] = +r[k] || 0);
+    rec.end = v.end;
+    const kept = {};
+    Object.entries(parseDet(r.description).det).forEach(([k, val]) => { if (val) kept["x_" + k] = val; });
+    rec.description = composeDet(v.work, {...rec, ...kept, x_days: v.det.x_days, x_effect: v.det.x_effect});
+    await queueRecordSave("dayworks", rec, [], []);
+    await kvSet("fixMobile27Split", true);
+    if (S.view === "dayworks") render();
+  }catch(e){}
+}
 async function patchCrane23Day2(){
   try{
     if (!RS("dayworks") || !RS("dayworks").list || await kvGet("fixCrane23Day2")) return;
@@ -3781,12 +3800,12 @@ const DL_SEEDS = [{
     x_causeInfo: "Tower crane out of service from 09:00 for the rest of the day while being repaired; new 100 tonne mobile crane brought in solely for NBF's work, but taken over by the steel erectors to lift the steel beams for Zone 2, first floor, until 15:00 because the tower crane was out of operation, so not available to NBF",
     x_days: "24/11/2026 06:00 to 17:00; 25/11/2026 07:00 to 16:00", x_co: "JJ Rhatigan", x_effect: "No crane lifts available to NBF from 09:00 to 15:00 (6 hours), holding up the preparation for the pours to Walls 58 and 59 (ground floor) and Wall 33 (first floor). NBF had only 2 hours of lifts, with the mobile crane (15:00 to 17:00, crane driver left at 17:00), and the steel erectors' supervisor's statement that the crane was needed until 17:00, when they left at 15:00, caused further hold-ups; the tower crane was out of service all day from 09:00. On Tuesday 24 November 2026 NBF was without the tower crane all day, 06:00 to 17:00 (11 hours). On Wednesday 25 November 2026 NBF was without the tower crane from 07:00 to 16:00 (9 hours), and the 100 tonne mobile crane could not reach to lift the corbel and beam steel cages from Level 2, Zone 1 into Wall 51 (first floor), putting at risk the pour that must be done before the precast slabs go in on Friday 27 November 2026. The tower crane was back in operation at 16:00 on Wednesday 25 November 2026, giving NBF 2 hours of lifts (16:00 to 18:00) that day, and it has been working since. NBF reserves its entitlement to an extension of time and to recover any associated costs"},
 }, {
-  key: "dlSeed20261127mobile", id: "dw-dl-2026-11-27-mobile", date: "2026-11-27", start: "07:00", end: "17:00", copyFrom: "-", photos: [],
+  key: "dlSeed20261127mobile", id: "dw-dl-2026-11-27-mobile", date: "2026-11-27", start: "07:00", end: "12:15", copyFrom: "-", photos: [],
   location: "Site: mobile crane",
-  work: "On Friday 27 November 2026 the mobile crane on site could not be used by NBF. The crane driver is employed by Ducon and serves Ducon only, and he would not carry out any lifts for NBF for the whole working day. As shown in the attached photographs.",
+  work: "On Friday 27 November 2026 the mobile crane on site could not be used by NBF. The crane driver is employed by Ducon and serves Ducon only, and he would not carry out any lifts for NBF for the whole working day, 07:00 to 17:00. The periods when the tower crane was also out of service (12:15 to 13:20 and 15:40 to 15:55) are recorded under the separate tower crane delay for the same day and are not counted again here, so this delay covers 07:00 to 12:15, 13:20 to 15:40 and 15:55 to 17:00. As shown in the attached photographs.",
   det: {x_zone: "", x_cause: "Crane in use by another trade",
     x_causeInfo: "Mobile crane driver is Ducon's and serves Ducon only; no lifts carried out for NBF on Friday 27 November 2026",
-    x_co: "JJ Rhatigan", x_effect: "No mobile crane lifts available to NBF for the whole working day, 07:00 to 17:00. NBF reserves its entitlement to an extension of time and to recover any associated costs"},
+    x_days: "27/11/2026 13:20 to 15:40; 27/11/2026 15:55 to 17:00", x_co: "JJ Rhatigan", x_effect: "No mobile crane lifts available to NBF for the whole working day, 07:00 to 17:00. Counted here: 8 hours 40 minutes (07:00 to 12:15, 13:20 to 15:40 and 15:55 to 17:00); the remaining 1 hour 20 minutes, when the tower crane was also out, is counted under the tower crane delay. NBF reserves its entitlement to an extension of time and to recover any associated costs"},
 }, {
   key: "dlSeed20261127tower", id: "dw-dl-2026-11-27-tower", date: "2026-11-27", start: "12:15", end: "13:20", copyFrom: "-", photos: [],
   location: "Site: tower crane",
