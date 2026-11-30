@@ -3350,6 +3350,19 @@ const VO_SEEDS = [{
     x_co: "JJ Rhatigan",
     x_qty: "2 no. bearing pockets broken out: top of Wall 66 at Wall 56, and top of Wall 57",
     x_plant: "Kango"},
+}, {
+  // Wed 25 Nov 07:00-07:30 (time assumed) bars cut; Thu 26 Nov 07:00-10:00 (time assumed) breaking out; Vitalie Nicoara (assumed for the bar cutting)
+  key: "voSeedW41GFBeam", ids: ["dw-vo-w41-gf-beam"], photos: [], whoName: "Vitalie Nicoara",
+  days: [["2026-11-25", "07:00", "07:30", "Time: Wednesday 25 November 2026, 30 minutes, cutting the bars; Thursday 26 November 2026, 3 hours, breaking out the concrete; 1 operative (Vitalie Nicoara), 3.5 man-hours in total"]],
+  who: "vitalie", location: "Ground floor, Zone 3: Wall 41, RC beam over the large opening between grids E and F",
+  work: d => `Cutting off and breaking out at the RC beam over the large opening in Wall 41, ground floor, Zone 3, between grids E and F. On Wednesday 25 November 2026, 4 no. 20 mm reinforcing bars (2 on each side) were cut off. On Thursday 26 November 2026, an area of hardened concrete 300 x 200 x 400 mm was broken out with a Kango. As shown in the attached photographs. ${d}.`,
+  det: {x_zone: "Zone 3",
+    x_why: "Cutting off reinforcement and breaking out hardened concrete at an existing beam is additional work, outside NBF's agreed scope and price",
+    x_drg: "SE-26021 P09 (Elevation Wall 41, beam over the opening)",
+    x_co: "JJ Rhatigan",
+    x_qty: "4 no. 20 mm bars cut off (2 each side); concrete broken out 300 x 200 x 400 mm",
+    x_plant: "Kango",
+    x_days: "26/11/2026 07:00 to 10:00"},
 }];
 async function seedVariations(){
   try{ if (S.voSeeding || !RS("dayworks") || !RS("dayworks").list || !(S.lads || []).length) return; }catch(e){ return; }
