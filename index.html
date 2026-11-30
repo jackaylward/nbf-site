@@ -2588,6 +2588,8 @@ async function processQueue(){
       try{ saved = await server("saveRecord", kind, job.rec); }
       catch(e){
         if (isNetworkError(e) || e.code === "PIN") throw e;
+        // Google busy with another save ("Lock timeout"): nothing wrong with the entry, leave it queued and retry next round
+        if (/lock timeout|holding the lock/i.test(String(e && e.message || ""))){ job.error = ""; await jobPut(job); continue; }
         // Google said no (e.g. missing times or men): mark this one and carry on with the rest
         if (String(job.id).startsWith("dw-rc-") && (st.list || []).some(r => r.id === job.id)){ await jobDel(job.key); continue; }
         job.error = errText(e, "Google wouldn't take this one.");
@@ -2667,7 +2669,7 @@ async function loadRecords(kind, quiet){
     cacheSet("records:" + kind, st.list);
     // moveSiteRecords() was a one-off and is switched off
     if (kind === "works") seedDailyRecords();
-    if (kind === "dayworks"){ unmoveLadderRecord(); seedVariations().then(patchWall70).then(patchFrameW33).then(oneOffFixes14Oct).then(seedCraneDelays).then(patchProtestDelay).then(rewordSeeded).then(rewordR115).then(patchInfill150).then(dropStaleRewords).then(stripValuingAll).then(kangoAll).then(patchB3bSteel).then(patchBoxOutsW13).then(patchKGuardLen).then(patchKGuardZ1).then(patchCorbelVictor).then(dropWall111Delay).then(patchShutterBeforeAfter).then(patchShutterDates).then(patchShutterQty).then(patchConcrete13Crew).then(patchCrane23End).then(patchCrane23AllDay).then(patchExpJoint24).then(patchCrane23Mobile).then(patchCrane23BlackHat).then(patchCrane23Day2).then(patchCrane23Wall51).then(patchCrane23Cages).then(patchBoltsCornel).then(patchCrane23Back).then(patchTower27End).then(patchTower27Second).then(patchCrane23Wed).then(patchMobile27Split); }
+    if (kind === "dayworks"){ unmoveLadderRecord(); seedVariations().then(patchWall70).then(patchFrameW33).then(oneOffFixes14Oct).then(seedCraneDelays).then(patchProtestDelay).then(rewordSeeded).then(rewordR115).then(patchInfill150).then(dropStaleRewords).then(stripValuingAll).then(kangoAll).then(patchB3bSteel).then(patchBoxOutsW13).then(patchKGuardLen).then(patchKGuardZ1).then(patchCorbelVictor).then(dropWall111Delay).then(patchShutterBeforeAfter).then(patchShutterDates).then(patchShutterQty).then(patchConcrete13Crew).then(patchCrane23End).then(patchCrane23AllDay).then(patchExpJoint24).then(patchCrane23Mobile).then(patchCrane23BlackHat).then(patchCrane23Day2).then(patchCrane23Wall51).then(patchCrane23Cages).then(patchBoltsCornel).then(patchCrane23Back).then(patchTower27End).then(patchTower27Second).then(patchCrane23Wed).then(patchMobile27Split).then(retryLockTimeouts); }
   }catch(e){
     st.loadFailed = !st.list;
     if (!quiet) connectionTrouble();
@@ -4240,6 +4242,16 @@ async function stripValuingAll(){
     if (done && S.view === "dayworks") render();
   }catch(e){}
   finally{ S.stripValuing = false; }
+}
+async function retryLockTimeouts(){
+  try{
+    let n = 0;
+    for (const job of await jobsAll()) if (job.error && /lock timeout|holding the lock/i.test(job.error)){ job.error = ""; await jobPut(job); n++; }
+    if (!n) return;
+    await refreshJobs();
+    processQueue();
+    if (S.view === "dayworks") render();
+  }catch(e){}
 }
 async function dropStaleRewords(){
   try{
