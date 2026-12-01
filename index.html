@@ -2253,6 +2253,7 @@ const typeLabel = t => t === "Crane delay" ? "Delay" : (t || "Variation");
 // Stored as a labelled block at the end of the description, so the Google sheet, PDFs and running logs
 // pick them up with no backend change, and older records (with no block) stay exactly as they were.
 const DET_HEAD = "--- Record details ---";
+const DESC_MAX = 3000; // Google keeps only this many characters of a description
 const ZONES = ["Zone 1", "Zone 2", "Zone 3", "Other / site-wide"];
 const HOW_INSTRUCTED = ["Verbal", "Email", "Site instruction", "RFI answer", "Drawing revision", "Other"];
 const CRANE_CAUSES = ["Crane in use by another trade", "Crane breakdown", "Crane taken off us by JJR", "No crane driver or banksman", "Too windy", "Access or scaffold not ready", "Area not ready", "Waiting on materials or steel", "Waiting on concrete", "Waiting on information or drawings", "Waiting on another trade", "Other"];
@@ -2588,7 +2589,7 @@ function sameRec(K, a, b){
 async function processQueue(){
   if (DWQ.busy) return;
   DWQ.busy = true; updateQueueBadges();
-  const rejected = [];
+  const rejected = [], mismatched = [];
   try{
     for (const job of await jobsAll()){
       const kind = job.kind || "dayworks", K = KINDS[kind], st = RS(kind);
@@ -2611,7 +2612,17 @@ async function processQueue(){
         rejected.push(job);
         continue;
       }
-      if (!sameRec(K, saved, job.rec)) throw new Error("Google saved something different. Retrying.");
+      if (!sameRec(K, saved, job.rec)){
+        // Google cut a long description at its limit: everything else matched, so the entry is saved (older long entries)
+        const sd = String(saved.description || ""), jd = String(job.rec.description || "");
+        const cut = sd.length >= DESC_MAX - 10 && jd.length > sd.length && jd.startsWith(sd.trimEnd()) && sameRec(K, {...saved, description: ""}, {...job.rec, description: ""});
+        if (!cut){
+          // leave this one queued for the next round and carry on with the rest
+          job.error = ""; job.mismatch = (job.mismatch || 0) + 1; await jobPut(job);
+          mismatched.push(job);
+          continue;
+        }
+      }
       for (const name of job.removed) await server("removeRecordPhoto", kind, job.id, name);
       // two photos at a time: quicker on site, still safe
       const toSend = job.newPhotos.filter(p => !p.sent);
@@ -2649,6 +2660,7 @@ async function processQueue(){
         for (const n of job.removed) delete st.photos[job.id][n];
       }
     }
+    if (!rejected.length && mismatched.length) throw new Error("Google saved something different. Retrying.");
     DWQ.failed = rejected.length ? `${rejected.length} entr${rejected.length === 1 ? "y needs" : "ies need"} fixing before ${rejected.length === 1 ? "it" : "they"} can send. Open the ones marked Needs fixing, tap Edit and fill in what's missing.` : "";
     for (const kind of Object.keys(KINDS)) if (!RS(kind).list) loadRecords(kind);
   }catch(e){
@@ -2683,7 +2695,7 @@ async function loadRecords(kind, quiet){
     cacheSet("records:" + kind, st.list);
     // moveSiteRecords() was a one-off and is switched off
     if (kind === "works") seedDailyRecords();
-    if (kind === "dayworks"){ unmoveLadderRecord(); seedVariations().then(patchWall70).then(patchFrameW33).then(oneOffFixes14Oct).then(seedCraneDelays).then(patchProtestDelay).then(rewordSeeded).then(rewordR115).then(patchInfill150).then(dropStaleRewords).then(stripValuingAll).then(kangoAll).then(patchB3bSteel).then(patchBoxOutsW13).then(patchKGuardLen).then(patchKGuardZ1).then(patchCorbelVictor).then(dropWall111Delay).then(patchShutterBeforeAfter).then(patchShutterDates).then(patchShutterQty).then(patchConcrete13Crew).then(patchCrane23End).then(patchCrane23AllDay).then(patchExpJoint24).then(patchCrane23Mobile).then(patchCrane23BlackHat).then(patchCrane23Day2).then(patchCrane23Wall51).then(patchCrane23Cages).then(patchBoltsCornel).then(patchCrane23Back).then(patchTower27End).then(patchTower27Second).then(patchCrane23Wed).then(patchMobile27Split).then(patchW41Plant).then(patchW41H25).then(patchTower30End).then(retryLockTimeouts); }
+    if (kind === "dayworks"){ unmoveLadderRecord(); seedVariations().then(patchWall70).then(patchFrameW33).then(oneOffFixes14Oct).then(seedCraneDelays).then(patchProtestDelay).then(rewordSeeded).then(rewordR115).then(patchInfill150).then(dropStaleRewords).then(stripValuingAll).then(kangoAll).then(patchB3bSteel).then(patchBoxOutsW13).then(patchKGuardLen).then(patchKGuardZ1).then(patchCorbelVictor).then(dropWall111Delay).then(patchShutterBeforeAfter).then(patchShutterDates).then(patchShutterQty).then(patchConcrete13Crew).then(patchCrane23End).then(patchCrane23AllDay).then(patchExpJoint24).then(patchCrane23Mobile).then(patchCrane23BlackHat).then(patchCrane23Day2).then(patchCrane23Wall51).then(patchCrane23Cages).then(patchBoltsCornel).then(patchCrane23Back).then(patchTower27End).then(patchTower27Second).then(patchCrane23Wed).then(patchMobile27Split).then(patchW41Plant).then(patchW41H25).then(patchTower30End).then(patchCrane23Short).then(retryLockTimeouts); }
   }catch(e){
     st.loadFailed = !st.list;
     if (!quiet) connectionTrouble();
@@ -3021,6 +3033,11 @@ $("view").addEventListener("submit", async ev => {
     rec.description = composeDet(rec.description, rec);
   }
   if (K.kind === "works") rec.description = composeDet(rec.description, {...rec, type: "Daily"});
+  // Google keeps only the first 3,000 characters of the description (details included), so stop before anything is cut off
+  if (String(rec.description || "").length > DESC_MAX){
+    $("recMsg").textContent = `Too long for Google by ${rec.description.length - DESC_MAX} characters (work description and details together can be up to ${DESC_MAX.toLocaleString()}). Shorten the description or a details box, then save.`;
+    return;
+  }
   // the new detail fields only travel inside the description
   for (const k of Object.keys(rec)) if (k.startsWith("x_") || k.startsWith("_")) delete rec[k];
   $("recSave").disabled = true; $("recMsg").textContent = "Saving on this device…";
@@ -3779,6 +3796,25 @@ async function patchCrane23AllDay(){
     if (S.view === "dayworks") render();
   }catch(e){}
 }
+// one-off (1 Dec): DL-015 ran past Google's 3,000 character limit and kept retrying; shorter knock-on line, same facts
+async function patchCrane23Short(){
+  try{
+    if (!RS("dayworks") || !RS("dayworks").list || await kvGet("fixCrane23Short")) return;
+    const K = KINDS.dayworks, v = DL_SEEDS.find(x => x.key === "dlSeed20261123crane");
+    const r = mergedRecords("dayworks").find(x => x.id === v.id);
+    if (!r) return;
+    const rec = {};
+    K.textFields.forEach(k => rec[k] = r[k] == null ? "" : r[k]);
+    ["chippies", "fixers", "operatives"].forEach(k => rec[k] = +r[k] || 0);
+    const kept = {};
+    Object.entries(parseDet(r.description).det).forEach(([k, val]) => { if (val) kept["x_" + k] = val; });
+    rec.description = composeDet(parseDet(r.description).work, {...rec, ...kept, x_effect: v.det.x_effect});
+    if (rec.description.length > DESC_MAX){ await kvSet("fixCrane23Short", true); return; }
+    await queueRecordSave("dayworks", rec, [], []);
+    await kvSet("fixCrane23Short", true);
+    if (S.view === "dayworks") render();
+  }catch(e){}
+}
 async function patchCrane23End(){
   try{
     if (!RS("dayworks") || !RS("dayworks").list || await kvGet("fixCrane23End")) return;
@@ -3882,7 +3918,7 @@ const DL_SEEDS = [{
   work: "From 09:00 on Monday 23 November 2026 the tower crane was out of service while it was being repaired, and it stayed out of service for the rest of the day. A new 100 tonne mobile crane had been brought in and set up on site for the sole purpose of NBF's work, but because the tower crane was out of operation the steel erectors had to use the mobile crane to lift the steel beams for Zone 2, first floor, so it was not available to NBF. With no crane available, NBF could not carry out any lifts in preparation for pouring Walls 58 and 59 (ground floor) and Wall 33 (first floor) from 09:00 to 15:00. The steel erectors' supervisor (black hat) said they needed the mobile crane until 17:00, but the steel erectors left at 15:00; this lack of communication caused further hold-ups, as NBF had not been told the crane would come free earlier. The mobile crane only became available to NBF when the steel erectors left at 15:00, and the crane driver left at 17:00, so NBF had only 2 hours of lifts that day, all with the mobile crane. On Tuesday 24 November 2026 NBF was again without the tower crane for the whole working day, from 06:00 to 17:00. On Wednesday 25 November 2026 the tower crane was out of service from the 07:00 start until 16:00, and the 100 tonne mobile crane could not reach to lift the corbel steel cage and the beam steel cage from Level 2, Zone 1 into Wall 51 (first floor); the corbel and beam must be poured before the precast slabs go in on Friday 27 November 2026. The tower crane was back in operation at 16:00 on Wednesday 25 November 2026, which allowed NBF 2 hours of lifts from 16:00 to 18:00, and it has been working since. As shown in the attached photographs.",
   det: {x_zone: "Zone 2", x_cause: "Crane breakdown",
     x_causeInfo: "Tower crane out of service from 09:00 for the rest of the day while being repaired; new 100 tonne mobile crane brought in solely for NBF's work, but taken over by the steel erectors to lift the steel beams for Zone 2, first floor, until 15:00 because the tower crane was out of operation, so not available to NBF",
-    x_days: "24/11/2026 06:00 to 17:00; 25/11/2026 07:00 to 16:00", x_co: "JJ Rhatigan", x_effect: "No crane lifts available to NBF from 09:00 to 15:00 (6 hours), holding up the preparation for the pours to Walls 58 and 59 (ground floor) and Wall 33 (first floor). NBF had only 2 hours of lifts, with the mobile crane (15:00 to 17:00, crane driver left at 17:00), and the steel erectors' supervisor's statement that the crane was needed until 17:00, when they left at 15:00, caused further hold-ups; the tower crane was out of service all day from 09:00. On Tuesday 24 November 2026 NBF was without the tower crane all day, 06:00 to 17:00 (11 hours). On Wednesday 25 November 2026 NBF was without the tower crane from 07:00 to 16:00 (9 hours), and the 100 tonne mobile crane could not reach to lift the corbel and beam steel cages from Level 2, Zone 1 into Wall 51 (first floor), putting at risk the pour that must be done before the precast slabs go in on Friday 27 November 2026. The tower crane was back in operation at 16:00 on Wednesday 25 November 2026, giving NBF 2 hours of lifts (16:00 to 18:00) that day, and it has been working since. NBF reserves its entitlement to an extension of time and to recover any associated costs"},
+    x_days: "24/11/2026 06:00 to 17:00; 25/11/2026 07:00 to 16:00", x_co: "JJ Rhatigan", x_effect: "No crane lifts available to NBF from 09:00 to 15:00 on Monday 23 November 2026 (6 hours), holding up the preparation for the pours to Walls 58 and 59 (ground floor) and Wall 33 (first floor), with only 2 hours of lifts that day. No tower crane on Tuesday 24 November 2026, 06:00 to 17:00 (11 hours), or on Wednesday 25 November 2026, 07:00 to 16:00 (9 hours), when the corbel and beam steel cages could not be lifted into Wall 51 (first floor) ahead of the precast slabs. NBF reserves its entitlement to an extension of time and to recover any associated costs"},
 }, {
   key: "dlSeed20261127mobile", id: "dw-dl-2026-11-27-mobile", date: "2026-11-27", start: "07:00", end: "12:15", copyFrom: "-", photos: [],
   location: "Site: mobile crane",
