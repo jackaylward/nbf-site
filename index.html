@@ -3415,6 +3415,15 @@ const VO_SEEDS = [{
     x_qty: "4 no. H25 (25 mm) bars cut off (2 each side); concrete broken out 300 x 200 x 400 mm",
     x_plant: "Kango and consaw",
     x_days: "26/11/2026 07:00 to 10:00"},
+}, {
+  // Tue 1 Dec from 07:00 (end time to be updated by Jack): no banksman on site, Victor Gudumac (banksman ticket) banking the tower crane for NBF
+  key: "voSeedBanksmanVictor", ids: ["dw-vo-banksman-victor-0112"], photos: [], trade: "Fixer", whoName: "Victor Gudumac", crew: {fixers: 1},
+  days: [["2026-12-01", "07:00", "17:00", "Time: Tuesday 1 December 2026, from 07:00 (ongoing, finish time to be confirmed), 1 operative (Victor Gudumac)"]],
+  who: "victor", location: "Site: tower crane lifts for NBF",
+  work: d => `From 07:00 on Tuesday 1 December 2026 there was no banksman on site for the tower crane, which is now back in operation. Victor Gudumac, who holds a banksman ticket, is acting as banksman for the tower crane so that NBF's lifts can go ahead. While banking the crane he is taken off his own work. Providing a banksman for the tower crane is not NBF's work. As shown in the attached photographs. ${d}.`,
+  det: {x_why: "Providing a banksman for the tower crane is the main contractor's responsibility, not NBF's, and is outside NBF's agreed scope and price",
+    x_co: "JJ Rhatigan",
+    x_qty: "1 no. operative (Victor Gudumac, banksman ticket holder) acting as banksman for the tower crane from 07:00, ongoing"},
 }];
 async function seedVariations(){
   try{ if (S.voSeeding || !RS("dayworks") || !RS("dayworks").list || !(S.lads || []).length) return; }catch(e){ return; }
