@@ -2716,7 +2716,7 @@ async function loadRecords(kind, quiet){
     cacheSet("records:" + kind, st.list);
     // moveSiteRecords() was a one-off and is switched off
     if (kind === "works") seedDailyRecords();
-    if (kind === "dayworks"){ unmoveLadderRecord(); seedVariations().then(patchWall70).then(patchFrameW33).then(oneOffFixes14Oct).then(seedCraneDelays).then(patchProtestDelay).then(rewordSeeded).then(rewordR115).then(patchInfill150).then(dropStaleRewords).then(stripValuingAll).then(kangoAll).then(patchB3bSteel).then(patchBoxOutsW13).then(patchKGuardLen).then(patchKGuardZ1).then(patchCorbelVictor).then(dropWall111Delay).then(patchShutterBeforeAfter).then(patchShutterDates).then(patchShutterQty).then(patchConcrete13Crew).then(patchCrane23End).then(patchCrane23AllDay).then(patchExpJoint24).then(patchCrane23Mobile).then(patchCrane23BlackHat).then(patchCrane23Day2).then(patchCrane23Wall51).then(patchCrane23Cages).then(patchBoltsCornel).then(patchCrane23Back).then(patchTower27End).then(patchTower27Second).then(patchCrane23Wed).then(patchMobile27Split).then(patchW41Plant).then(patchW41H25).then(patchTower30End).then(patchCrane23Short).then(patchBanksman01).then(retryLockTimeouts); }
+    if (kind === "dayworks"){ unmoveLadderRecord(); seedVariations().then(patchWall70).then(patchFrameW33).then(oneOffFixes14Oct).then(seedCraneDelays).then(patchProtestDelay).then(rewordSeeded).then(rewordR115).then(patchInfill150).then(dropStaleRewords).then(stripValuingAll).then(kangoAll).then(patchB3bSteel).then(patchBoxOutsW13).then(patchKGuardLen).then(patchKGuardZ1).then(patchCorbelVictor).then(dropWall111Delay).then(patchShutterBeforeAfter).then(patchShutterDates).then(patchShutterQty).then(patchConcrete13Crew).then(patchCrane23End).then(patchCrane23AllDay).then(patchExpJoint24).then(patchCrane23Mobile).then(patchCrane23BlackHat).then(patchCrane23Day2).then(patchCrane23Wall51).then(patchCrane23Cages).then(patchBoltsCornel).then(patchCrane23Back).then(patchTower27End).then(patchTower27Second).then(patchCrane23Wed).then(patchMobile27Split).then(patchW41Plant).then(patchW41H25).then(patchTower30End).then(patchCrane23Short).then(patchBanksman01).then(patchBanksman01b).then(retryLockTimeouts); }
   }catch(e){
     st.loadFailed = !st.list;
     if (!quiet) connectionTrouble();
@@ -3416,14 +3416,14 @@ const VO_SEEDS = [{
     x_plant: "Kango and consaw",
     x_days: "26/11/2026 07:00 to 10:00"},
 }, {
-  // Tue 1 Dec 07:00-08:00: JJR's banksman (Keith) driving the forklift, so Victor Gudumac (banksman ticket) banked the tower crane for NBF
+  // Tue 1 Dec 07:00-09:00: JJR's banksman (Keith) driving the forklift, so Victor Gudumac (banksman ticket) banked the tower crane for NBF
   key: "voSeedBanksmanVictor", ids: ["dw-vo-banksman-victor-0112"], photos: [], trade: "Fixer", whoName: "Victor Gudumac", crew: {fixers: 1},
-  days: [["2026-12-01", "07:00", "08:00", "Time: Tuesday 1 December 2026, 07:00 to 08:00, 1 hour, 1 operative (Victor Gudumac), 1 man-hour"]],
+  days: [["2026-12-01", "07:00", "09:00", "Time: Tuesday 1 December 2026, 07:00 to 09:00, 2 hours, 1 operative (Victor Gudumac), 2 man-hours"]],
   who: "victor", location: "Site: tower crane lifts for NBF",
-  work: d => `From 07:00 to 08:00 on Tuesday 1 December 2026 there was no banksman available for the tower crane, which is now back in operation, because JJ Rhatigan's banksman (Keith) was driving the forklift. Victor Gudumac, who holds a banksman ticket, acted as banksman for the tower crane so that NBF's lifts could go ahead, and was taken off his own work to do so. Providing a banksman for the tower crane is not NBF's work. As shown in the attached photographs. ${d}.`,
+  work: d => `From 07:00 to 09:00 on Tuesday 1 December 2026 there was no banksman available for the tower crane, which is now back in operation, because JJ Rhatigan's banksman (Keith) was driving the forklift. Victor Gudumac, who holds a banksman ticket, acted as banksman for the tower crane so that NBF's lifts could go ahead, and was taken off his own work to do so. Providing a banksman for the tower crane is not NBF's work. As shown in the attached photographs. ${d}.`,
   det: {x_why: "Providing a banksman for the tower crane is the main contractor's responsibility, not NBF's, and is outside NBF's agreed scope and price",
     x_co: "JJ Rhatigan",
-    x_qty: "1 no. operative (Victor Gudumac, banksman ticket holder) acting as banksman for the tower crane, 07:00 to 08:00 (1 hour)"},
+    x_qty: "1 no. operative (Victor Gudumac, banksman ticket holder) acting as banksman for the tower crane, 07:00 to 09:00 (2 hours)"},
 }];
 async function seedVariations(){
   try{ if (S.voSeeding || !RS("dayworks") || !RS("dayworks").list || !(S.lads || []).length) return; }catch(e){ return; }
@@ -3711,6 +3711,25 @@ async function patchBanksman01(){
     rec.description = composeDet(v.work(v.days[0][3]), {...rec, ...kept, x_qty: v.det.x_qty});
     await queueRecordSave("dayworks", rec, [], []);
     await kvSet("fixBanksman01", true);
+    if (S.view === "dayworks") render();
+  }catch(e){}
+}
+async function patchBanksman01b(){
+  try{
+    if (!RS("dayworks") || !RS("dayworks").list || await kvGet("fixBanksman01b")) return;
+    const K = KINDS.dayworks, v = VO_SEEDS.find(x => x.key === "voSeedBanksmanVictor");
+    const r = mergedRecords("dayworks").find(x => x.id === v.ids[0]);
+    if (!r) return;
+    if (/07:00 to 09:00/.test(String(r.description || ""))){ await kvSet("fixBanksman01b", true); return; }
+    const rec = {};
+    K.textFields.forEach(k => rec[k] = r[k] == null ? "" : r[k]);
+    ["chippies", "fixers", "operatives"].forEach(k => rec[k] = +r[k] || 0);
+    rec.start = "07:00"; rec.end = "09:00";
+    const kept = {};
+    Object.entries(parseDet(r.description).det).forEach(([k, val]) => { if (val) kept["x_" + k] = val; });
+    rec.description = composeDet(v.work(v.days[0][3]), {...rec, ...kept, x_qty: v.det.x_qty});
+    await queueRecordSave("dayworks", rec, [], []);
+    await kvSet("fixBanksman01b", true);
     if (S.view === "dayworks") render();
   }catch(e){}
 }
