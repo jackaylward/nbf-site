@@ -6982,6 +6982,7 @@ function ciPaid(l, dayIdx, s, f){
   // Saturday 07:00 to 14:00: JB Structures paid 6, everyone else 8, or 7 if clocked out at 13:40 or earlier (Jack, 2 Dec)
   if (dayIdx === 5) return isJB(l) ? 6 : (f != null && f <= 13 * 60 + 40 ? 7 : 8);
   if (f == null) return null;
+  if (s != null && s !== f && f < s) return null;   // finish before start: a misread, not 0 hours
   const st = (s == null || s === f) ? 7 : Math.max(7, ciRound(s));
   const p = ciRound(f) - st - (ciNoBreak(l) ? 0 : 0.5);
   return Math.max(0, Math.round(p * 2) / 2);
@@ -7120,14 +7121,21 @@ function ciParse(data){
 // a time the first pass missed: cut out just that box, enlarge it and read it again as digits only
 async function ciReread(w, cv, p){
   if (!p.cols) return;
-  const miss = p.rows.filter(r => !r.start || !r.finish);
+  // site hours run roughly 04:00 to 23:00, and the finish is always after the start;
+  // anything else is a misread (e.g. 11:55 read as 1:55), so read that box again on its own
+  const ok = t => { const m = ciMin(t); return m != null && m >= 4 * 60 && m <= 23 * 60; };
+  const bad = (r, key) => !ok(r[key]) || (ok(r.start) && ok(r.finish) && ciMin(r.finish) <= ciMin(r.start));
+  p.rows.forEach(r => { if (bad(r, "start") && bad(r, "finish") && ok(r.start) && ok(r.finish)) { r.redo = 1; } });
+  const miss = p.rows.filter(r => bad(r, "start") || bad(r, "finish"));
   if (!miss.length) return;
   const gap = Math.abs(p.cols[1] - p.cols[0]), H = p.H;
   await w.setParameters({tessedit_char_whitelist: "0123456789:", tessedit_pageseg_mode: "7"});
   try{
     for (const r of miss){
       for (const [k, key] of [[0, "start"], [1, "finish"]]){
-        if (r[key]) continue;
+        if (!bad(r, key)) continue;
+        // when both times read but don't make sense together, the finish is the usual culprit; keep the start
+        if (r.redo && key === "start" && ok(r.start)) continue;
         const left = Math.max(0, p.cols[k] - gap * 0.48), top = Math.max(0, r.yc - H * 1.1), wd = gap * 0.96, ht = H * 2.2;
         const c = document.createElement("canvas"); c.width = Math.round(wd * 3); c.height = Math.round(ht * 3);
         const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height);
@@ -7135,8 +7143,15 @@ async function ciReread(w, cv, p){
         const {data} = await w.recognize(c);
         const d = String(data.text || "").replace(/[^0-9]/g, "");
         const v = d.length === 3 || d.length === 4 ? `${d.slice(0, -2).padStart(2, "0")}:${d.slice(-2)}` : "";
-        if (v && ciMin(v) != null) r[key] = v;
+        if (v && ok(v)) r[key] = v;
       }
+      // still a finish before the start: a dropped leading 1 (1:55 for 11:55) is the usual cause
+      if (ok(r.start) && r.finish && bad(r, "finish")){
+        const m = String(r.finish).match(/^0?(\d):(\d{2})$/), fix = m ? `1${m[1]}:${m[2]}` : "";
+        if (fix && ok(fix) && ciMin(fix) > ciMin(r.start)) r.finish = fix;
+        else if (bad(r, "finish")) r.finish = "";   // leave it "not read" so it shows up to be typed in
+      }
+      delete r.redo;
     }
   } finally {
     await w.setParameters({tessedit_char_whitelist: "", tessedit_pageseg_mode: "3"});
