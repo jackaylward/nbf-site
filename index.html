@@ -1270,62 +1270,79 @@ async function makeHeadcountPdf(){
   trades.forEach(t => trow([t, lads.filter(l => l.hcTrade === t && l.isIn).length, lads.filter(l => l.hcTrade === t).length]));
   trow(["Total", X, Y], false, true, HC_TINT);
 
-  // In today / Not in, grouped by agency, each lad with his face
-  const top1 = y + 6, colw = (W - 2*M - 8) / 2, BAR = 8, AGH = 5.2, SEP = 2, TOP2 = 30;
-  // row height: as roomy as possible while still fitting on one page, but never so small the faces get lost
-  const need = want => { const ags = agencies.filter(a => lads.some(l => l.hcAgency === a && l.isIn === want)).length;
-    return {n: lads.filter(l => l.isIn === want).length, extra: ags * (AGH + SEP)}; };
-  const fitRH = Math.min(...[true, false].map(w => { const k = need(w); return k.n ? (BOTTOM - top1 - BAR - k.extra) / k.n : 99; }));
-  const RH = Math.max(5.5, Math.min(7.2, fitRH)), FACE = RH - 1.3;
-  const columns = [
-    {title: `In today (${X})`, color: HC_GREEN, x: M, want: true},
-    {title: `Not in (${Y - X})`, color: HC_RED, x: M + colw + 8, want: false},
-  ];
-  // lay each column out over as many pages as it needs
-  let pages = 1;
-  for (const col of columns){
+  // In today (two columns side by side), then Not in underneath, all on one page where it fits
+  const top1 = y + 6, colw = (W - 2*M - 8) / 2, BAR = 8, AGH = 5.2, SEP = 2, GAP = 5, TOP2 = 30;
+  const xs = [M, M + colw + 8];
+  const itemsFor = want => {
     const items = [];
     agencies.forEach(ag => {
-      const rows = lads.filter(l => l.hcAgency === ag && l.isIn === col.want);
+      const rows = lads.filter(l => l.hcAgency === ag && l.isIn === want);
       if (!rows.length) return;
-      items.push({kind: "ag", h: AGH, text: ag, keep: RH});
-      rows.forEach(l => items.push({kind: "lad", h: RH, lad: l}));
-      items.push({kind: "sep", h: SEP});
+      items.push({kind: "ag", text: ag});
+      rows.forEach(l => items.push({kind: "lad", lad: l, ag}));
+      items.push({kind: "sep"});
     });
-    let p = 1, yy = top1 + BAR;
-    col.place = [];
-    for (const it of items){
-      if (yy + it.h + (it.keep || 0) > BOTTOM && it.kind !== "sep"){ p++; yy = TOP2 + BAR; }
-      col.place.push({...it, page: p, y: yy});
-      yy += it.h;
+    if (items.length) items.pop();   // no line under the last group
+    return items;
+  };
+  const hOf = (it, rh) => it.kind === "ag" ? AGH : it.kind === "sep" ? SEP : rh;
+  const sum = (arr, rh) => arr.reduce((t, it) => t + hOf(it, rh), 0);
+  // split a list into two columns as evenly as possible; a group cut in half gets its name again on the right
+  const split2 = (items, rh) => {
+    if (items.length < 2) return [items, []];
+    let best = null;
+    for (let i = 1; i < items.length; i++){
+      if (items[i].kind !== "lad" && items[i].kind !== "ag") continue;
+      let L = items.slice(0, i), R = items.slice(i);
+      if (L[L.length-1].kind === "sep") L = L.slice(0, -1);
+      if (L[L.length-1].kind === "ag") continue;
+      if (R[0].kind === "lad") R = [{kind: "ag", text: R[0].ag + " (cont.)"}, ...R];
+      const h = Math.max(sum(L, rh), sum(R, rh));
+      if (!best || h < best.h - 0.01) best = {h, L, R};
     }
-    col.pages = p;
-    pages = Math.max(pages, p);
-  }
-  for (let p = 1; p <= pages; p++){
-    if (p > 1){
-      doc.addPage();
-      font("bold", 12, HC_NAVY); txt(`Headcount  ${dateLabel}  (continued)`, M, 20);
-      doc.setDrawColor(HC_NAVY); doc.setLineWidth(0.42); doc.line(M, 24, W - M, 24);
-    }
-    for (const col of columns){
-      const mine = col.place.filter(it => it.page === p);
-      if (p > 1 && !mine.length) continue;
-      const barY = p === 1 ? top1 : TOP2;
-      doc.setFillColor(col.color); doc.rect(col.x, barY, colw, BAR, "F");
-      font("bold", 11.5, "#FFFFFF"); txt(col.title + (p > 1 ? " continued" : ""), col.x + 3, barY + 5.6);
-      for (const it of mine){
-        if (it.kind === "ag"){ font("bold", 10, HC_NAVY); txt(it.text, col.x + 2, it.y + 4.1); }
+    return best ? [best.L, best.R] : [items, []];
+  };
+  const sections = [
+    {title: `In today (${X})`, color: HC_GREEN, items: itemsFor(true)},
+    {title: `Not in (${Y - X})`, color: HC_RED, items: itemsFor(false)},
+  ].filter(sec => sec.items.length);
+  const secH = (sec, rh) => { const [L, R] = split2(sec.items, rh); return BAR + 1 + Math.max(sum(L, rh), sum(R, rh)); };
+  const totalH = rh => sections.reduce((t, sec, i) => t + secH(sec, rh) + (i ? GAP : 0), 0);
+  // row height: as roomy as possible while still fitting on one page, but never so small the faces get lost
+  let RH = 7.2;
+  while (RH > 4.6 && top1 + totalH(RH) > BOTTOM) RH = Math.round((RH - 0.1) * 10) / 10;
+  const FACE = RH - 1.3;
+  const pageHead = () => {
+    doc.addPage();
+    font("bold", 12, HC_NAVY); txt(`Headcount  ${dateLabel}  (continued)`, M, 20);
+    doc.setDrawColor(HC_NAVY); doc.setLineWidth(0.42); doc.line(M, 24, W - M, 24);
+  };
+  let cy = top1, pages = 1;
+  sections.forEach((sec, si) => {
+    if (si) cy += GAP;
+    if (cy + secH(sec, RH) > BOTTOM){ pageHead(); pages++; cy = TOP2; }   // only on a very big day
+    doc.setFillColor(sec.color); doc.rect(M, cy, W - 2*M, BAR, "F");
+    font("bold", 11.5, "#FFFFFF"); txt(sec.title, M + 3, cy + 5.6);
+    const startY = cy + BAR + 1;
+    split2(sec.items, RH).forEach((colItems, ci) => {
+      const x = xs[ci]; let yy = startY;
+      for (const it of colItems){
+        if (it.kind === "ag"){ font("bold", 10, HC_NAVY); txt(it.text, x + 2, yy + 4.1); }
         if (it.kind === "lad"){
-          const l = it.lad, fy = it.y + (RH - FACE)/2;
-          doc.addImage(faces[l.id], "JPEG", col.x + 3, fy, FACE, FACE);
-          doc.setDrawColor(HC_LINE); doc.setLineWidth(0.2); doc.circle(col.x + 3 + FACE/2, fy + FACE/2, FACE/2, "S");
-          font("normal", 9.8, "#000000"); txt(l.name, col.x + 3 + FACE + 2.5, it.y + RH/2 + 1.3);
-          font("normal", 8.6, HC_GREY); txt(l.hcTrade, col.x + colw - 3, it.y + RH/2 + 1.3, {align: "right"});
+          const l = it.lad, fy = yy + (RH - FACE)/2;
+          doc.addImage(faces[l.id], "JPEG", x + 3, fy, FACE, FACE);
+          doc.setDrawColor(HC_LINE); doc.setLineWidth(0.2); doc.circle(x + 3 + FACE/2, fy + FACE/2, FACE/2, "S");
+          font("normal", RH < 6 ? 9 : 9.8, "#000000"); txt(l.name, x + 3 + FACE + 2.5, yy + RH/2 + 1.3);
+          font("normal", RH < 6 ? 8 : 8.6, HC_GREY); txt(l.hcTrade, x + colw - 3, yy + RH/2 + 1.3, {align: "right"});
         }
-        if (it.kind === "sep"){ doc.setDrawColor(HC_LINE); doc.setLineWidth(0.18); doc.line(col.x + 2, it.y + 1.2, col.x + colw - 2, it.y + 1.2); }
+        if (it.kind === "sep"){ doc.setDrawColor(HC_LINE); doc.setLineWidth(0.18); doc.line(x + 2, yy + 1.2, x + colw - 2, yy + 1.2); }
+        yy += hOf(it, RH);
       }
-    }
+    });
+    cy = startY + Math.max(...split2(sec.items, RH).map(c => sum(c, RH)));
+  });
+  for (let p = 1; p <= pages; p++){
+    doc.setPage(p);
     doc.setDrawColor(HC_LINE); doc.setLineWidth(0.2); doc.line(M, H - 16, W - M, H - 16);
     font("normal", 8, HC_GREY);
     txt(`New Bridge Form  |  From the site app attendance for ${dd}/${mm}/${yy}`, M, H - 11.5);
