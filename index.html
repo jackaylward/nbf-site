@@ -2759,7 +2759,7 @@ async function loadRecords(kind, quiet){
     cacheSet("records:" + kind, st.list);
     // moveSiteRecords() was a one-off and is switched off
     if (kind === "works") seedDailyRecords();
-    if (kind === "dayworks"){ unmoveLadderRecord(); seedVariations().then(patchWall70).then(patchFrameW33).then(oneOffFixes14Oct).then(seedCraneDelays).then(patchProtestDelay).then(rewordSeeded).then(rewordR115).then(patchInfill150).then(dropStaleRewords).then(stripValuingAll).then(kangoAll).then(patchB3bSteel).then(patchBoxOutsW13).then(patchKGuardLen).then(patchKGuardZ1).then(patchCorbelVictor).then(dropWall111Delay).then(patchShutterBeforeAfter).then(patchShutterDates).then(patchShutterQty).then(patchConcrete13Crew).then(patchCrane23End).then(patchCrane23AllDay).then(patchExpJoint24).then(patchCrane23Mobile).then(patchCrane23BlackHat).then(patchCrane23Day2).then(patchCrane23Wall51).then(patchCrane23Cages).then(patchBoltsCornel).then(patchCrane23Back).then(patchTower27End).then(patchTower27Second).then(patchCrane23Wed).then(patchMobile27Split).then(patchW41Plant).then(patchW41H25).then(patchTower30End).then(patchCrane23Short).then(patchBanksman01).then(patchBanksman01b).then(retryLockTimeouts); }
+    if (kind === "dayworks"){ unmoveLadderRecord(); seedVariations().then(patchWall70).then(patchFrameW33).then(oneOffFixes14Oct).then(seedCraneDelays).then(patchProtestDelay).then(rewordSeeded).then(rewordR115).then(patchInfill150).then(dropStaleRewords).then(stripValuingAll).then(kangoAll).then(patchB3bSteel).then(patchBoxOutsW13).then(patchKGuardLen).then(patchKGuardZ1).then(patchCorbelVictor).then(dropWall111Delay).then(patchShutterBeforeAfter).then(patchShutterDates).then(patchShutterQty).then(patchConcrete13Crew).then(patchCrane23End).then(patchCrane23AllDay).then(patchExpJoint24).then(patchCrane23Mobile).then(patchCrane23BlackHat).then(patchCrane23Day2).then(patchCrane23Wall51).then(patchCrane23Cages).then(patchBoltsCornel).then(patchCrane23Back).then(patchTower27End).then(patchTower27Second).then(patchCrane23Wed).then(patchMobile27Split).then(patchW41Plant).then(patchW41H25).then(patchTower30End).then(patchCrane23Short).then(patchBanksman01).then(patchBanksman01b).then(patchTower02Start).then(retryLockTimeouts); }
   }catch(e){
     st.loadFailed = !st.list;
     if (!quiet) connectionTrouble();
@@ -3690,6 +3690,25 @@ async function patchTower27Second(){
     if (S.view === "dayworks") render();
   }catch(e){}
 }
+async function patchTower02Start(){
+  try{
+    if (!RS("dayworks") || !RS("dayworks").list || await kvGet("fixTower02Start")) return;
+    const K = KINDS.dayworks, v = DL_SEEDS.find(x => x.key === "dlSeed20261202tower");
+    const r = mergedRecords("dayworks").find(x => x.id === v.id);
+    if (!r) return;
+    if (/13:30/.test(String(r.description || ""))){ await kvSet("fixTower02Start", true); return; }
+    const rec = {};
+    K.textFields.forEach(k => rec[k] = r[k] == null ? "" : r[k]);
+    ["chippies", "fixers", "operatives"].forEach(k => rec[k] = +r[k] || 0);
+    rec.start = v.start;
+    const kept = {};
+    Object.entries(parseDet(r.description).det).forEach(([k, val]) => { if (val) kept["x_" + k] = val; });
+    rec.description = composeDet(v.work, {...rec, ...kept, x_causeInfo: v.det.x_causeInfo, x_effect: v.det.x_effect});
+    await queueRecordSave("dayworks", rec, [], []);
+    await kvSet("fixTower02Start", true);
+    if (S.view === "dayworks") render();
+  }catch(e){}
+}
 async function patchTower30End(){
   try{
     if (!RS("dayworks") || !RS("dayworks").list || await kvGet("fixTower30End")) return;
@@ -4069,12 +4088,12 @@ const DL_SEEDS = [{
     x_causeInfo: "Tower crane not working from 07:00 to 10:30 on Monday 30 November 2026; mobile crane contracted to Ducon for the precast installation, not available to NBF",
     x_co: "JJ Rhatigan", x_effect: "No crane lifts available to NBF from 07:00 to 10:30 (3 hours 30 minutes). NBF reserves its entitlement to an extension of time and to recover any associated costs"},
 }, {
-  key: "dlSeed20261202tower", id: "dw-dl-2026-12-02-tower", date: "2026-12-02", start: "13:00", end: "17:00", copyFrom: "-", photos: [],
+  key: "dlSeed20261202tower", id: "dw-dl-2026-12-02-tower", date: "2026-12-02", start: "13:30", end: "17:00", copyFrom: "-", photos: [],
   location: "Site: tower crane",
-  work: "From 13:00 on Wednesday 2 December 2026 the tower crane has been out of operation because of a problem with the tower crane generator, so NBF has not been able to carry out any lifts with it since 13:00. As shown in the attached photographs.",
+  work: "From 13:30 on Wednesday 2 December 2026 the tower crane has been out of operation because of a problem with the tower crane generator, so NBF has not been able to carry out any lifts with it since 13:30. As shown in the attached photographs.",
   det: {x_zone: "", x_cause: "Crane breakdown",
-    x_causeInfo: "Tower crane out of operation from 13:00 on Wednesday 2 December 2026 because of a problem with the tower crane generator",
-    x_co: "JJ Rhatigan", x_effect: "No tower crane lifts available to NBF from 13:00. NBF reserves its entitlement to an extension of time and to recover any associated costs"},
+    x_causeInfo: "Tower crane out of operation from 13:30 on Wednesday 2 December 2026 because of a problem with the tower crane generator",
+    x_co: "JJ Rhatigan", x_effect: "No tower crane lifts available to NBF from 13:30. NBF reserves its entitlement to an extension of time and to recover any associated costs"},
 }];
 async function seedCraneDelays(){
   try{ if (S.dlSeeding || !RS("dayworks") || !RS("dayworks").list) return; }catch(e){ return; }
