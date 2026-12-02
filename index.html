@@ -7212,20 +7212,20 @@ function clockinsHtml(){
   }
   const read = [0,1,2,3,4,5].map(i => !!CI.store[dayIso(week, i)]);
   const weekLads = lads.filter(l => !ciSkip(l.name)).filter(l => grid[l.id] || read.some((ok, i) => ok && Number((l.hours || [])[i]) > 0));
-  let bad = 0;
+  let bad = 0; const badLads = new Set();
   const wRows = weekLads.map(l => {
     let tc = 0, ty = 0;
     const cells = [0,1,2,3,4,5].map(i => {
       const c = (grid[l.id] || [])[i], y = Number((l.hours || [])[i]) || 0;
       if (!read[i]) return `<td class="n ci-off">${y ? fmtH(y) : ""}</td>`;
       tc += c || 0; ty += y;
-      const diff = Math.abs((c || 0) - y) > 0.01; if (diff) bad++;
+      const diff = Math.abs((c || 0) - y) > 0.01; if (diff){ bad++; badLads.add(l.id); }
       return `<td class="n${diff ? " ci-bad" : ""}">${c ? fmtH(c) : "0"}${diff ? `<em>${y ? fmtH(y) : "0"}</em>` : ""}</td>`;
     }).join("");
     return `<tr><td>${esc(l.name)}</td>${cells}<td class="n"><b>${fmtH(tc)}</b></td></tr>`;
   }).join("");
   const weekTable = `<h2 class="ci-h">Week from ${esc(niceDate(week))}: clock-in timesheet</h2>
-    <p class="ci-msg">${bad ? `<b class="ci-badtxt">${bad} day${bad === 1 ? "" : "s"} don't match your timesheet.</b> Red shows the clock-in hours, with yours underneath.` : "Every day read so far matches your timesheet."} Grey days have no screenshots yet.</p>
+    <p class="ci-msg">${bad ? `<b class="ci-badtxt">${badLads.size} lad${badLads.size === 1 ? "" : "s"} with hours that don't match your timesheet (${bad} box${bad === 1 ? "" : "es"} in red).</b> Red shows the clock-in hours, with yours underneath; 0 means no clock-in that day.` : "Every day read so far matches your timesheet."} Grey days have no screenshots yet.</p>
     <div class="ci-wrap"><table class="ci-tab ci-week"><thead><tr><th>Lad</th>${DAY_LABEL.map((d, i) => `<th class="n${read[i] ? "" : " ci-off"}">${d}</th>`).join("")}<th class="n">Total</th></tr></thead><tbody>${wRows || `<tr><td colspan="8">No days read for this week yet.</td></tr>`}</tbody></table></div>
     <p class="ci-msg small">Rules: start 07:00 (later starts rounded and deducted), finish rounded (:45 = next hour, :20 to :44 = half hour), 30 min break off (not JB Structures or Radu Pop), Saturday 8 hours (7 if out by 13:40, JB Structures 6).</p>`;
   return head + dayTable + weekTable;
