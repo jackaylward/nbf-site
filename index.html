@@ -803,6 +803,8 @@ function go(view){
   if (view === "talks") loadTalks();
   if (view === "pours") loadPours();
   if (view === "cabinet") loadCabinet();
+  // earlier weeks: fetch the timesheet again each time, so fixes made on the timesheet show straight away
+  if (view === "clockins"){ CI.past = {}; CI.loaded && ciRefresh(); }
   if (view === "dayworks" && S.dwTab === "records") loadSiteRecords();
   if (view === "home") loadHome();
   if (view === "timesheet"){ S.past = null; loadPastWeeks(); }
