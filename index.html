@@ -4068,6 +4068,13 @@ const DL_SEEDS = [{
   det: {x_zone: "", x_cause: "Crane breakdown",
     x_causeInfo: "Tower crane not working from 07:00 to 10:30 on Monday 30 November 2026; mobile crane contracted to Ducon for the precast installation, not available to NBF",
     x_co: "JJ Rhatigan", x_effect: "No crane lifts available to NBF from 07:00 to 10:30 (3 hours 30 minutes). NBF reserves its entitlement to an extension of time and to recover any associated costs"},
+}, {
+  key: "dlSeed20261202tower", id: "dw-dl-2026-12-02-tower", date: "2026-12-02", start: "13:00", end: "17:00", copyFrom: "-", photos: [],
+  location: "Site: tower crane",
+  work: "From 13:00 on Wednesday 2 December 2026 the tower crane has been out of operation because of a problem with the tower crane generator, so NBF has not been able to carry out any lifts with it since 13:00. As shown in the attached photographs.",
+  det: {x_zone: "", x_cause: "Crane breakdown",
+    x_causeInfo: "Tower crane out of operation from 13:00 on Wednesday 2 December 2026 because of a problem with the tower crane generator",
+    x_co: "JJ Rhatigan", x_effect: "No tower crane lifts available to NBF from 13:00. NBF reserves its entitlement to an extension of time and to recover any associated costs"},
 }];
 async function seedCraneDelays(){
   try{ if (S.dlSeeding || !RS("dayworks") || !RS("dayworks").list) return; }catch(e){ return; }
