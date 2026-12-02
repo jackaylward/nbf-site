@@ -290,6 +290,26 @@ nav.tabs .brandsw button{flex:1 1 0;justify-content:center;padding:9px 6px;font-
 nav.tabs .brandsw button[aria-pressed="true"]{background:#fff;color:var(--brand);border-color:#fff}
 nav.tabs .brandsw + .navcredit{margin-top:0}
 
+.ci-top{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+.ci-date{display:flex;align-items:center;gap:8px;font-weight:600;color:var(--muted)}
+.ci-date input{padding:9px 10px;border:1px solid var(--line);border-radius:10px;font-size:1rem;background:var(--card)}
+.ci-msg{color:var(--muted);margin:6px 0 14px;font-size:.92rem}
+.ci-msg.small{font-size:.8rem}
+.ci-h{font-family:"Barlow Condensed",sans-serif;font-size:1.35rem;color:var(--brand);margin:18px 0 8px}
+.ci-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.ci-tab{width:100%;border-collapse:collapse;font-size:.9rem}
+.ci-tab th,.ci-tab td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle;white-space:nowrap}
+.ci-tab th{font-size:.75rem;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);background:var(--bg)}
+.ci-tab .n{text-align:right}
+.ci-tab select{width:100%;max-width:170px;padding:5px 4px;border:1px solid var(--line);border-radius:8px;font-size:.84rem;margin-top:3px}
+.ci-tab td:first-child{white-space:normal;min-width:120px}
+.ci-hn{font-size:.78rem;color:var(--muted)}
+.ci-t{width:54px;padding:5px 2px;border:1px solid var(--line);border-radius:8px;font-size:.92rem;text-align:center}
+.ci-tab tr.ci-bad td,.ci-tab td.ci-bad{background:#fdecec;color:#a11d1d;font-weight:700}
+.ci-tab td.ci-bad em{display:block;font-style:normal;font-weight:500;font-size:.72rem;color:var(--muted)}
+.ci-tab .ci-off{color:#b5b9c2;background:#f7f8fa}
+.ci-badtxt{color:#a11d1d}
+.ci-btns{margin:10px 0 4px}
 /* view and edit mode, log, list photos */
 .modebar{display:flex;align-items:center;justify-content:space-between;gap:12px;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:10px 14px;margin-bottom:14px;font-size:.78rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
 .modebar.editing{background:var(--brand);border-color:var(--brand);color:#fff}
@@ -412,6 +432,7 @@ try { if (localStorage.getItem("brandSkin") === "jbs"){
   <button data-view="home"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Home</button>
   <button data-view="attendance"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 13l3 3 5-6M3 9h18M8 2v4M16 2v4"/></svg>Attendance</button>
   <button data-view="timesheet"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Timesheet</button>
+  <button data-view="clockins"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/><circle cx="12" cy="15" r="3.2"/><path d="M12 13.6v1.5l1 .7"/></svg>Clock-ins</button>
   <button data-view="dayworks"><svg viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg>Variations</button>
   <button data-view="pours"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="1"/><path d="M3 10h8v11M11 10V3M15 14h6"/></svg>Pours</button>
   <button data-view="works"><svg viewBox="0 0 24 24"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg><span>Daily<span class="lg"> records</span></span></button>
@@ -465,7 +486,7 @@ const DAYS = ["mon","tue","wed","thu","fri","sat"];
 const DAY_LABEL = ["Mon","Tue","Wed","Thu","Fri","Sat"];
 const STATUSES = ["In store","On site","With a lad","In repair","Off hired","Missing"];
 const TICK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
-const VIEW_TITLES = {home:"Home", attendance:"Attendance", timesheet:"Timesheet", dayworks:"Variations", pours:"Pours", works:"Daily Records", talks:"Toolbox Talks", tools:"Tools", cabinet:"Cabinet", pdfedit:"PDF Editor"};
+const VIEW_TITLES = {home:"Home", attendance:"Attendance", timesheet:"Timesheet", clockins:"Clock-ins", dayworks:"Variations", pours:"Pours", works:"Daily Records", talks:"Toolbox Talks", tools:"Tools", cabinet:"Cabinet", pdfedit:"PDF Editor"};
 
 // ================= helpers =================
 const $ = id => document.getElementById(id);
@@ -799,6 +820,7 @@ function render(){
   if (S.view === "talks") v.innerHTML = talksHtml();
   if (S.view === "pours") v.innerHTML = poursHtml();
   if (S.view === "cabinet") v.innerHTML = cabinetHtml();
+  if (S.view === "clockins") v.innerHTML = clockinsHtml();
   if (S.view === "tools") v.innerHTML = S.openTool ? toolDetailHtml() : toolsHtml();
   if (S.view === "pdfedit"){ const r = peRoot(); if (r.parentNode !== v){ v.innerHTML = ""; v.appendChild(r); } peSync(); }
 }
@@ -6925,6 +6947,261 @@ const PE_TOOLS = [
   ["text", "Text", '<path d="M4 7V4h16v3M9 20h6M12 4v16"/>'],
   ["erase", "Rubber", '<path d="M20 20H9L4 15a2 2 0 0 1 0-2.8L13.2 3a2 2 0 0 1 2.8 0L21 8a2 2 0 0 1 0 2.8L11 20"/><path d="M6 11l7 7"/>'],
 ];
+
+// ================= Clock-ins: HammerTech site diary screenshots read on the phone, own timesheet, checked against yours =================
+const CI = {busy: false, msg: "", date: "", rows: null, past: {}, alias: null, loaded: false};
+const ciNorm = s => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z ]+/g, " ").split(/\s+/).filter(Boolean);
+const ciMin = t => { const m = String(t || "").match(/^(\d{1,2})[:.](\d{2})$/); return m ? (+m[1]) * 60 + (+m[2]) : null; };
+const ciHhmm = m => m == null ? "" : `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
+// site rounding: :45 or later = next hour, :20 to :44 = half hour, otherwise the hour
+const ciRound = m => { const h = Math.floor(m / 60), r = m % 60; return r >= 45 ? h + 1 : r >= 20 ? h + 0.5 : h; };
+const ciNoBreak = l => isJB(l) || /^radu pop$/i.test(String(l && l.name || "").trim());
+function ciPaid(l, dayIdx, s, f){
+  if (f == null && s == null) return null;
+  if (dayIdx === 5) return 8;                       // Saturday 07:00 to 14:00 = 8 hours, whatever the times
+  if (f == null) return null;
+  const st = (s == null || s === f) ? 7 : Math.max(7, ciRound(s));
+  const p = ciRound(f) - st - (ciNoBreak(l) ? 0 : 0.5);
+  return Math.max(0, Math.round(p * 2) / 2);
+}
+const ciMonday = isoDate => { const d = new Date(isoDate + "T12:00:00"); const k = (d.getDay() + 6) % 7; d.setDate(d.getDate() - k); return iso(d); };
+const ciDayIdx = isoDate => (new Date(isoDate + "T12:00:00").getDay() + 6) % 7;
+async function ciStore(){ return (await kvGet("clockins")) || {}; }
+async function ciAliases(){ if (!CI.alias) CI.alias = (await kvGet("clockinAlias")) || {}; return CI.alias; }
+
+// lads (with hours) for the week the day falls in: this week from the app, earlier weeks from Google
+function ciWeekLads(week){
+  if (week === S.tsWeek) return S.lads;
+  const p = CI.past[week];
+  return p && p.lads ? p.lads : null;
+}
+async function ciLoadWeek(week){
+  if (!week || week === S.tsWeek || CI.past[week]) return;
+  CI.past[week] = {loading: true};
+  try{ const d = await server("getPastWeek", week); CI.past[week] = {lads: buildLads(d || {}).lads}; }
+  catch(e){ CI.past[week] = {error: errText(e, "Couldn't open that week's timesheet")}; }
+  if (S.view === "clockins") render();
+}
+function ciMatch(name, lads, alias){
+  const key = ciNorm(name).join(" ");
+  if (alias[key] !== undefined) return lads.some(l => l.id === alias[key]) ? alias[key] : "";
+  const toks = ciNorm(name);
+  if (!toks.length) return "";
+  const li = x => x.replace(/l/g, "i"); // screenshots often read a capital I as l (lon, loan)
+  const close = (a, b) => a === b || li(a) === li(b) || (a.length >= 4 && b.length >= 4 && lev1(li(a), li(b)));
+  let best = "", bestScore = 0;
+  for (const l of lads){
+    const lt = ciNorm(l.name);
+    const hit = toks.filter(t => lt.some(x => close(t, x))).length;
+    if (hit < toks.length || hit < Math.min(2, lt.length)) continue;
+    const score = hit * 10 - (lt.length - hit);
+    if (score > bestScore){ bestScore = score; best = l.id; }
+  }
+  return best;
+}
+function lev1(a, b){
+  if (Math.abs(a.length - b.length) > 1) return false;
+  let i = 0, j = 0, d = 0;
+  while (i < a.length && j < b.length){
+    if (a[i] === b[j]){ i++; j++; continue; }
+    if (++d > 1) return false;
+    if (a.length > b.length) i++; else if (b.length > a.length) j++; else { i++; j++; }
+  }
+  return d + (a.length - i) + (b.length - j) <= 1;
+}
+
+// ---- reading a screenshot ----
+async function ciWorker(){
+  if (CI.worker) return CI.worker;
+  try{ await loadScriptOnce("https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js", () => window.Tesseract); }
+  catch(e){ throw new Error("Couldn't load the screenshot reader. Check your signal and try again."); }
+  CI.worker = await window.Tesseract.createWorker("eng");
+  return CI.worker;
+}
+function ciImage(file){
+  return new Promise((ok, bad) => {
+    const r = new FileReader();
+    r.onload = () => {
+      const im = new Image();
+      im.onload = () => {
+        // bigger and grey: Tesseract reads small phone text better
+        const k = im.width < 1400 ? 1400 / im.width : 1;
+        const c = document.createElement("canvas"); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
+        const x = c.getContext("2d"); x.filter = "grayscale(1) contrast(1.2)"; x.drawImage(im, 0, 0, c.width, c.height);
+        ok(c);
+      };
+      im.onerror = () => bad(new Error("That file isn't a picture."));
+      im.src = r.result;
+    };
+    r.onerror = () => bad(new Error("Couldn't open that file."));
+    r.readAsDataURL(file);
+  });
+}
+const CI_TIME = /^[0-9OoIl]{1,2}[:.;][0-9OoIl]{2}$/;
+const ciFixTime = t => t.replace(/[Oo]/g, "0").replace(/[Il]/g, "1").replace(/[.;]/g, ":");
+// rows from Tesseract's words: times sit in three columns on the right, the name (one or two lines) on the left
+function ciParse(data){
+  const words = (data.words || []).map(w => ({t: w.text.trim(), x0: w.bbox.x0, x1: w.bbox.x1, y0: w.bbox.y0, y1: w.bbox.y1}))
+    .filter(w => w.t).map(w => ({...w, yc: (w.y0 + w.y1) / 2, h: w.y1 - w.y0}));
+  const text = data.text || "";
+  const dm = text.match(/(\d{1,2})\/(\d{1,2})\/(20\d\d)/);
+  const date = dm ? `${dm[3]}-${dm[2].padStart(2, "0")}-${dm[1].padStart(2, "0")}` : "";
+  const times = words.filter(w => CI_TIME.test(w.t));
+  const hs = words.map(w => w.h).sort((a, b) => a - b), H = hs.length ? hs[Math.floor(hs.length / 2)] : 20;
+  let rows = [];
+  for (const w of times.sort((a, b) => a.yc - b.yc)){
+    const r = rows.find(r => Math.abs(r.yc - w.yc) < H * 0.6);
+    if (r) r.t.push(w); else rows.push({yc: w.yc, t: [w]});
+  }
+  // a lad's row has Start, Finish and Break; a lone time is the phone's clock
+  rows = rows.filter(r => r.t.length >= 2);
+  // where the Start column begins (header word, or the left-most time in a lad's row)
+  const head = words.find(w => /^start$/i.test(w.t));
+  const colX = head ? head.x0 - H * 0.5 : (rows.length ? Math.min(...rows.flatMap(r => r.t.map(w => w.x0))) - H * 0.5 : Infinity);
+  const nameWords = words.filter(w => w.x1 < colX && !CI_TIME.test(w.t));
+  const lines = [];
+  for (const w of nameWords.sort((a, b) => a.yc - b.yc || a.x0 - b.x0)){
+    const l = lines.find(l => Math.abs(l.yc - w.yc) < H * 0.5);
+    if (l) l.w.push(w); else lines.push({yc: w.yc, w: [w]});
+  }
+  const out = [];
+  for (const r of rows){
+    const t = r.t.sort((a, b) => a.x0 - b.x0).map(w => ciFixTime(w.t));
+    const near = lines.filter(l => Math.abs(l.yc - r.yc) < H * 1.4).sort((a, b) => a.yc - b.yc);
+    const name = near.map(l => l.w.sort((a, b) => a.x0 - b.x0).map(w => w.t).join(" ")).join(" ").replace(/[^\p{L}\s'-]/gu, "").replace(/\s+/g, " ").trim();
+    if (!name || t.length < 2) continue;
+    out.push({name, start: t[0], finish: t[1]});
+  }
+  return {date, rows: out};
+}
+async function ciRead(files){
+  CI.busy = true; CI.msg = "Getting the reader ready (first time can take a minute)…"; render();
+  try{
+    const w = await ciWorker();
+    const all = []; let date = "";
+    for (let i = 0; i < files.length; i++){
+      CI.msg = `Reading screenshot ${i + 1} of ${files.length}…`; render();
+      const {data} = await w.recognize(await ciImage(files[i]));
+      const p = ciParse(data);
+      if (!date && p.date) date = p.date;
+      for (const r of p.rows) if (!all.some(x => ciNorm(x.name).join(" ") === ciNorm(r.name).join(" "))) all.push(r);
+    }
+    date = date || CI.date || todayIso();
+    if (!all.length) throw new Error("No names with times found. Check they're HammerTech site diary screenshots.");
+    const store = await ciStore();
+    const old = store[date] && store[date].rows || [];
+    // add to what is there for that day (screenshots can come in batches)
+    for (const r of all){ const i = old.findIndex(x => ciNorm(x.name).join(" ") === ciNorm(r.name).join(" ")); if (i >= 0) old[i] = {...old[i], ...r}; else old.push(r); }
+    store[date] = {rows: old, at: Date.now()};
+    await kvSet("clockins", store);
+    CI.date = date; CI.msg = `Read ${all.length} lads with times for ${niceDate(date)}. Check the names and times below.`;
+  }catch(e){ CI.msg = errText(e, "Couldn't read those screenshots."); }
+  CI.busy = false;
+  await ciRefresh();
+}
+const niceDate = d => { const x = new Date(d + "T12:00:00"); return x.toLocaleDateString("en-IE", {weekday: "short", day: "numeric", month: "short"}); };
+async function ciRefresh(){
+  const store = await ciStore();
+  CI.store = store; await ciAliases();
+  if (!CI.date){ const ds = Object.keys(store).sort(); CI.date = ds.length ? ds[ds.length - 1] : todayIso(); }
+  CI.loaded = true;
+  ciLoadWeek(ciMonday(CI.date));
+  if (S.view === "clockins") render();
+}
+
+// ---- the page ----
+function clockinsHtml(){
+  if (!CI.loaded){ ciRefresh(); return `<div class="loading"><span class="spin"></span>Loading…</div>`; }
+  const date = CI.date, week = ciMonday(date), di = ciDayIdx(date), lads = ciWeekLads(week);
+  const day = (CI.store[date] || {}).rows || [];
+  const pastState = CI.past[week] || {};
+  const head = `<div class="ci-top">
+    <button class="btn" data-ci="upload" ${CI.busy ? "disabled" : ""}>${CI.busy ? '<span class="spin light"></span>Reading…' : "Upload clock-in screenshots"}</button>
+    <label class="ci-date">Day <input type="date" id="ciDate" value="${esc(date)}"></label>
+  </div>
+  <p class="ci-msg">${esc(CI.msg || "Screenshots of the HammerTech site diary (New Bridge Form Limited). The day is taken from the screenshot. Everything is read on this device.")}</p>`;
+  if (!lads) return head + `<div class="loading">${pastState.error ? esc(pastState.error) : '<span class="spin"></span>Loading the timesheet for that week…'}</div>`;
+  const alias = CI.alias || {};
+  const opts = sel => `<option value="">Not on the timesheet</option>` + lads.map(l => `<option value="${esc(l.id)}"${l.id === sel ? " selected" : ""}>${esc(l.name)}</option>`).join("");
+  const dayRows = day.map((r, i) => {
+    const id = ciMatch(r.name, lads, alias), l = lads.find(x => x.id === id);
+    const s = ciMin(r.start), f = ciMin(r.finish), paid = l ? ciPaid(l, di, s, f) : null;
+    const yours = l ? Number((l.hours || [])[di]) || 0 : null;
+    const diff = l && paid != null && Math.abs((paid || 0) - (yours || 0)) > 0.01;
+    return `<tr class="${diff ? "ci-bad" : ""}">
+      <td>${l && ciNorm(l.name).join(" ") === ciNorm(r.name).join(" ") ? "" : `<div class="ci-hn">${esc(r.name)}</div>`}<select data-ci-lad="${i}">${opts(id)}</select></td>
+      <td><input class="ci-t" data-ci-t="${i}:start" value="${esc(r.start || "")}" inputmode="numeric" maxlength="5"></td>
+      <td><input class="ci-t" data-ci-t="${i}:finish" value="${esc(r.finish || "")}" inputmode="numeric" maxlength="5"></td>
+      <td class="n">${paid == null ? "–" : fmtH(paid)}</td>
+      <td class="n">${yours == null ? "–" : fmtH(yours)}</td>
+    </tr>`;
+  }).join("");
+  const dayTable = day.length ? `<h2 class="ci-h">${esc(niceDate(date))}: ${day.length} clocked in</h2>
+    <div class="ci-wrap"><table class="ci-tab"><thead><tr><th>HammerTech name / lad</th><th>In</th><th>Out</th><th class="n">Clock</th><th class="n">Yours</th></tr></thead><tbody>${dayRows}</tbody></table></div>
+    <div class="ci-btns"><button class="btn ghost" data-ci="clearday">Clear this day</button></div>` :
+    `<p class="ci-msg">Nothing read for ${esc(niceDate(date))} yet.</p>`;
+  // the week: clock-in timesheet against yours
+  const grid = {};
+  for (let i = 0; i < 6; i++){
+    const d = dayIso(week, i), rows = (CI.store[d] || {}).rows;
+    if (!rows) continue;
+    for (const r of rows){
+      const id = ciMatch(r.name, lads, alias), l = lads.find(x => x.id === id);
+      if (!l) continue;
+      const p = ciPaid(l, i, ciMin(r.start), ciMin(r.finish));
+      if (p != null) (grid[id] = grid[id] || [])[i] = p;
+    }
+  }
+  const read = [0,1,2,3,4,5].map(i => !!CI.store[dayIso(week, i)]);
+  const weekLads = lads.filter(l => grid[l.id] || read.some((ok, i) => ok && Number((l.hours || [])[i]) > 0));
+  let bad = 0;
+  const wRows = weekLads.map(l => {
+    let tc = 0, ty = 0;
+    const cells = [0,1,2,3,4,5].map(i => {
+      const c = (grid[l.id] || [])[i], y = Number((l.hours || [])[i]) || 0;
+      if (!read[i]) return `<td class="n ci-off">${y ? fmtH(y) : ""}</td>`;
+      tc += c || 0; ty += y;
+      const diff = Math.abs((c || 0) - y) > 0.01; if (diff) bad++;
+      return `<td class="n${diff ? " ci-bad" : ""}">${c ? fmtH(c) : "0"}${diff ? `<em>${y ? fmtH(y) : "0"}</em>` : ""}</td>`;
+    }).join("");
+    return `<tr><td>${esc(l.name)}</td>${cells}<td class="n"><b>${fmtH(tc)}</b></td></tr>`;
+  }).join("");
+  const weekTable = `<h2 class="ci-h">Week from ${esc(niceDate(week))}: clock-in timesheet</h2>
+    <p class="ci-msg">${bad ? `<b class="ci-badtxt">${bad} day${bad === 1 ? "" : "s"} don't match your timesheet.</b> Red shows the clock-in hours, with yours underneath.` : "Every day read so far matches your timesheet."} Grey days have no screenshots yet.</p>
+    <div class="ci-wrap"><table class="ci-tab ci-week"><thead><tr><th>Lad</th>${DAY_LABEL.map((d, i) => `<th class="n${read[i] ? "" : " ci-off"}">${d}</th>`).join("")}<th class="n">Total</th></tr></thead><tbody>${wRows || `<tr><td colspan="8">No days read for this week yet.</td></tr>`}</tbody></table></div>
+    <p class="ci-msg small">Rules: start 07:00 (later starts rounded and deducted), finish rounded (:45 = next hour, :20 to :44 = half hour), 30 min break off (not JB Structures or Radu Pop), Saturday 8 hours.</p>`;
+  return head + dayTable + weekTable;
+}
+async function ciSaveRow(i, patch){
+  const store = await ciStore(), d = store[CI.date];
+  if (!d || !d.rows[i]) return;
+  Object.assign(d.rows[i], patch); await kvSet("clockins", store); CI.store = store; render();
+}
+$("view").addEventListener("click", async ev => {
+  if (S.view !== "clockins") return;
+  const b = ev.target.closest("[data-ci]");
+  if (!b) return;
+  if (b.dataset.ci === "upload"){ const files = await pickImages(); if (files.length) ciRead(files); }
+  if (b.dataset.ci === "clearday"){
+    if (!(await ask(`Clear the clock-ins read for ${niceDate(CI.date)}?`, "Clear", true))) return;
+    const store = await ciStore(); delete store[CI.date]; await kvSet("clockins", store); CI.msg = ""; await ciRefresh();
+  }
+});
+$("view").addEventListener("change", async ev => {
+  if (S.view !== "clockins") return;
+  const t = ev.target;
+  if (t.id === "ciDate" && t.value){ CI.date = t.value; CI.msg = ""; ciLoadWeek(ciMonday(CI.date)); render(); return; }
+  if (t.dataset.ciLad !== undefined){
+    const store = await ciStore(), r = ((store[CI.date] || {}).rows || [])[+t.dataset.ciLad];
+    if (!r) return;
+    const a = await ciAliases(); a[ciNorm(r.name).join(" ")] = t.value; await kvSet("clockinAlias", a); render(); return;
+  }
+  if (t.dataset.ciT){
+    const [i, k] = t.dataset.ciT.split(":"), v = t.value.trim().replace(".", ":"), m = ciMin(v);
+    if (v && m == null){ t.value = ""; return; }
+    ciSaveRow(+i, {[k]: m == null ? "" : ciHhmm(m)});
+  }
+});
 
 function loadScriptOnce(src, test){
   if (test()) return Promise.resolve();
