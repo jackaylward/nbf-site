@@ -304,7 +304,9 @@ nav.tabs .brandsw + .navcredit{margin-top:0}
 .ci-tab select{width:100%;max-width:170px;padding:5px 4px;border:1px solid var(--line);border-radius:8px;font-size:.84rem;margin-top:3px}
 .ci-tab td:first-child{white-space:normal;min-width:120px}
 .ci-hn{font-size:.78rem;color:var(--muted)}
-.ci-t{width:54px;padding:5px 2px;border:1px solid var(--line);border-radius:8px;font-size:.92rem;text-align:center}
+.ci-t{width:54px;padding:5px 2px;font-variant-numeric:tabular-nums}
+.ci-t::placeholder{font-size:.62rem;color:#a11d1d}
+.ci-t{border:1px solid var(--line);border-radius:8px;font-size:.92rem;text-align:center}
 .ci-tab tr.ci-bad td,.ci-tab td.ci-bad{background:#fdecec;color:#a11d1d;font-weight:700}
 .ci-tab td.ci-bad em{display:block;font-style:normal;font-weight:500;font-size:.72rem;color:var(--muted)}
 .ci-tab .ci-off{color:#b5b9c2;background:#f7f8fa}
@@ -6951,7 +6953,7 @@ const PE_TOOLS = [
 // ================= Clock-ins: HammerTech site diary screenshots read on the phone, own timesheet, checked against yours =================
 const CI = {busy: false, msg: "", date: "", rows: null, past: {}, alias: null, loaded: false};
 const ciNorm = s => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z ]+/g, " ").split(/\s+/).filter(Boolean);
-const ciMin = t => { const m = String(t || "").match(/^(\d{1,2})[:.](\d{2})$/); return m ? (+m[1]) * 60 + (+m[2]) : null; };
+const ciMin = t => { const m = String(t || "").match(/^(\d{1,2})[:.](\d{2})$/); return m && +m[1] < 24 && +m[2] < 60 ? (+m[1]) * 60 + (+m[2]) : null; };
 const ciHhmm = m => m == null ? "" : `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
 // site rounding: :45 or later = next hour, :20 to :44 = half hour, otherwise the hour
 const ciRound = m => { const h = Math.floor(m / 60), r = m % 60; return r >= 45 ? h + 1 : r >= 20 ? h + 0.5 : h; };
@@ -7064,13 +7066,32 @@ function ciParse(data){
     const l = lines.find(l => Math.abs(l.yc - w.yc) < H * 0.5);
     if (l) l.w.push(w); else lines.push({yc: w.yc, w: [w]});
   }
+  // Start / Finish / Break column centres from the full rows, so a misread time can't slide into the next column
+  const xc = w => (w.x0 + w.x1) / 2, med = a => { const b = [...a].sort((x, y) => x - y); return b[Math.floor(b.length / 2)]; };
+  const full = rows.filter(r => r.t.length === 3).map(r => r.t.sort((a, b) => a.x0 - b.x0));
+  const cols = full.length ? [0, 1, 2].map(i => med(full.map(t => xc(t[i])))) : null;
+  // a word in a time column that the strict pattern missed (e.g. "0729", "07 29", "O7:29")
+  const loose = t => { const d = ciFixTime(t).replace(/[^0-9]/g, ""); return d.length === 3 || d.length === 4 ? `${d.slice(0, -2).padStart(2, "0")}:${d.slice(-2)}` : ""; };
   const out = [];
   for (const r of rows){
-    const t = r.t.sort((a, b) => a.x0 - b.x0).map(w => ciFixTime(w.t));
+    let start = "", finish = "";
+    if (cols){
+      const slot = w => { const x = xc(w); let k = 0; cols.forEach((c, i) => { if (Math.abs(c - x) < Math.abs(cols[k] - x)) k = i; }); return k; };
+      for (const w of r.t){ const k = slot(w); if (k === 0) start = ciFixTime(w.t); if (k === 1) finish = ciFixTime(w.t); }
+      for (const [k, set] of [[0, v => start = v], [1, v => finish = v]]){
+        if ((k === 0 ? start : finish)) continue;
+        const w = words.find(w => !CI_TIME.test(w.t) && Math.abs(w.yc - r.yc) < H * 0.6 && Math.abs(xc(w) - cols[k]) < Math.abs(cols[1] - cols[0]) * 0.45);
+        const v = w ? loose(w.t) : "";
+        if (v && ciMin(v) != null) set(v);
+      }
+    } else {
+      const t = r.t.sort((a, b) => a.x0 - b.x0).map(w => ciFixTime(w.t));
+      start = t[0]; finish = t[1];
+    }
     const near = lines.filter(l => Math.abs(l.yc - r.yc) < H * 1.4).sort((a, b) => a.yc - b.yc);
     const name = near.map(l => l.w.sort((a, b) => a.x0 - b.x0).map(w => w.t).join(" ")).join(" ").replace(/[^\p{L}\s'-]/gu, "").replace(/\s+/g, " ").trim();
-    if (!name || t.length < 2) continue;
-    out.push({name, start: t[0], finish: t[1]});
+    if (!name || !finish) continue;
+    out.push({name, start, finish});
   }
   return {date, rows: out};
 }
@@ -7127,10 +7148,10 @@ function clockinsHtml(){
     const id = ciMatch(r.name, lads, alias), l = lads.find(x => x.id === id);
     const s = ciMin(r.start), f = ciMin(r.finish), paid = l ? ciPaid(l, di, s, f) : null;
     const yours = l ? Number((l.hours || [])[di]) || 0 : null;
-    const diff = l && paid != null && Math.abs((paid || 0) - (yours || 0)) > 0.01;
+    const diff = (l && paid != null && Math.abs((paid || 0) - (yours || 0)) > 0.01) || (l && di !== 5 && s == null);
     return `<tr class="${diff ? "ci-bad" : ""}">
       <td>${l && ciNorm(l.name).join(" ") === ciNorm(r.name).join(" ") ? "" : `<div class="ci-hn">${esc(r.name)}</div>`}<select data-ci-lad="${i}">${opts(id)}</select></td>
-      <td><input class="ci-t" data-ci-t="${i}:start" value="${esc(r.start || "")}" inputmode="numeric" maxlength="5"></td>
+      <td><input class="ci-t" data-ci-t="${i}:start" value="${esc(r.start || "")}" placeholder="not read" inputmode="numeric" maxlength="5"></td>
       <td><input class="ci-t" data-ci-t="${i}:finish" value="${esc(r.finish || "")}" inputmode="numeric" maxlength="5"></td>
       <td class="n">${paid == null ? "–" : fmtH(paid)}</td>
       <td class="n">${yours == null ? "–" : fmtH(yours)}</td>
