@@ -6989,8 +6989,8 @@ function ciPaid(l, dayIdx, s, f){
 }
 const ciMonday = isoDate => { const d = new Date(isoDate + "T12:00:00"); const k = (d.getDay() + 6) % 7; d.setDate(d.getDate() - k); return iso(d); };
 const ciDayIdx = isoDate => (new Date(isoDate + "T12:00:00").getDay() + 6) % 7;
-// Jack adds his own times, so the Clock-ins page leaves him out completely
-const ciSkip = n => /^jack aylward$/.test(ciNorm(n).join(" "));
+// Jack adds his own times, and Denis and Mark Munroe aren't on the timesheet, so the Clock-ins page leaves them out completely
+const ciSkip = n => /^(jack aylward|denis( .*)?|mark m[ou]nroe?)$/.test(ciNorm(n).join(" "));
 async function ciStore(){ return (await kvGet("clockins")) || {}; }
 async function ciAliases(){ if (!CI.alias) CI.alias = (await kvGet("clockinAlias")) || {}; return CI.alias; }
 
