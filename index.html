@@ -6976,6 +6976,8 @@ const ciMin = t => { const m = String(t || "").match(/^(\d{1,2})[:.](\d{2})$/); 
 const ciHhmm = m => m == null ? "" : `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
 // site rounding: :45 or later = next hour, :20 to :44 = half hour, otherwise the hour
 const ciRound = m => { const h = Math.floor(m / 60), r = m % 60; return r >= 45 ? h + 1 : r >= 20 ? h + 0.5 : h; };
+// late start (Jack, 2 Dec): in after twenty to the hour (:41 on) = that hour is missed, paid from the next hour; :20 to :40 = half hour
+const ciStartRound = m => { const h = Math.floor(m / 60), r = m % 60; return r > 40 ? h + 1 : r >= 20 ? h + 0.5 : h; };
 const ciNoBreak = l => isJB(l) || /^radu pop$/i.test(String(l && l.name || "").trim());
 function ciPaid(l, dayIdx, s, f){
   if (f == null && s == null) return null;
@@ -6983,7 +6985,7 @@ function ciPaid(l, dayIdx, s, f){
   if (dayIdx === 5) return isJB(l) ? 6 : (f != null && f <= 13 * 60 + 40 ? 7 : 8);
   if (f == null) return null;
   if (s != null && s !== f && f < s) return null;   // finish before start: a misread, not 0 hours
-  const st = (s == null || s === f) ? 7 : Math.max(7, ciRound(s));
+  const st = (s == null || s === f) ? 7 : Math.max(7, ciStartRound(s));
   const p = ciRound(f) - st - (ciNoBreak(l) ? 0 : 0.5);
   return Math.max(0, Math.round(p * 2) / 2);
 }
@@ -7259,7 +7261,7 @@ function clockinsHtml(){
   const weekTable = `<h2 class="ci-h">Week from ${esc(niceDate(week))}: clock-in timesheet</h2>
     <p class="ci-msg">${bad ? `<b class="ci-badtxt">${badLads.size} lad${badLads.size === 1 ? "" : "s"} with hours that don't match your timesheet (${bad} box${bad === 1 ? "" : "es"} in red).</b> Red shows the clock-in hours, with yours underneath; 0 means no clock-in that day.` : "Every day read so far matches your timesheet."} Grey days have no screenshots yet.</p>
     <div class="ci-wrap"><table class="ci-tab ci-week"><thead><tr><th>Lad</th>${DAY_LABEL.map((d, i) => `<th class="n${read[i] ? "" : " ci-off"}">${d}</th>`).join("")}<th class="n">Total</th></tr></thead><tbody>${wRows || `<tr><td colspan="8">No days read for this week yet.</td></tr>`}</tbody></table></div>
-    <p class="ci-msg small">Rules: start 07:00 (later starts rounded and deducted), finish rounded (:45 = next hour, :20 to :44 = half hour), 30 min break off (not JB Structures or Radu Pop), Saturday 8 hours (7 if out by 13:40, JB Structures 6).</p>`;
+    <p class="ci-msg small">Rules: start 07:00 (in after twenty to the hour = paid from the next hour, :20 to :40 = half hour), finish rounded (:45 = next hour, :20 to :44 = half hour), 30 min break off (not JB Structures or Radu Pop), Saturday 8 hours (7 if out by 13:40, JB Structures 6).</p>`;
   return head + dayTable + weekTable;
 }
 async function ciSaveRow(i, patch){
