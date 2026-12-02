@@ -7094,10 +7094,35 @@ function ciParse(data){
     }
     const near = lines.filter(l => Math.abs(l.yc - r.yc) < H * 1.4).sort((a, b) => a.yc - b.yc);
     const name = near.map(l => l.w.sort((a, b) => a.x0 - b.x0).map(w => w.t).join(" ")).join(" ").replace(/[^\p{L}\s'-]/gu, "").replace(/\s+/g, " ").trim();
-    if (!name || !finish) continue;
-    out.push({name, start, finish});
+    if (!name || (!start && !finish)) continue;
+    out.push({name, start, finish, yc: r.yc});
   }
-  return {date, rows: out};
+  return {date, rows: out, cols, H};
+}
+// a time the first pass missed: cut out just that box, enlarge it and read it again as digits only
+async function ciReread(w, cv, p){
+  if (!p.cols) return;
+  const miss = p.rows.filter(r => !r.start || !r.finish);
+  if (!miss.length) return;
+  const gap = Math.abs(p.cols[1] - p.cols[0]), H = p.H;
+  await w.setParameters({tessedit_char_whitelist: "0123456789:", tessedit_pageseg_mode: "7"});
+  try{
+    for (const r of miss){
+      for (const [k, key] of [[0, "start"], [1, "finish"]]){
+        if (r[key]) continue;
+        const left = Math.max(0, p.cols[k] - gap * 0.48), top = Math.max(0, r.yc - H * 1.1), wd = gap * 0.96, ht = H * 2.2;
+        const c = document.createElement("canvas"); c.width = Math.round(wd * 3); c.height = Math.round(ht * 3);
+        const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height);
+        x.drawImage(cv, left, top, wd, ht, 0, 0, c.width, c.height);
+        const {data} = await w.recognize(c);
+        const d = String(data.text || "").replace(/[^0-9]/g, "");
+        const v = d.length === 3 || d.length === 4 ? `${d.slice(0, -2).padStart(2, "0")}:${d.slice(-2)}` : "";
+        if (v && ciMin(v) != null) r[key] = v;
+      }
+    }
+  } finally {
+    await w.setParameters({tessedit_char_whitelist: "", tessedit_pageseg_mode: "3"});
+  }
 }
 async function ciRead(files){
   CI.busy = true; CI.msg = "Getting the reader ready (first time can take a minute)…"; render();
@@ -7106,8 +7131,11 @@ async function ciRead(files){
     const all = []; let date = "";
     for (let i = 0; i < files.length; i++){
       CI.msg = `Reading screenshot ${i + 1} of ${files.length}…`; render();
-      const {data} = await w.recognize(await ciImage(files[i]));
+      const cv = await ciImage(files[i]);
+      const {data} = await w.recognize(cv);
       const p = ciParse(data);
+      await ciReread(w, cv, p);
+      p.rows.forEach(r => delete r.yc);
       if (!date && p.date) date = p.date;
       for (const r of p.rows) if (!ciSkip(r.name) && !all.some(x => ciNorm(x.name).join(" ") === ciNorm(r.name).join(" "))) all.push(r);
     }
