@@ -2759,7 +2759,7 @@ async function loadRecords(kind, quiet){
     cacheSet("records:" + kind, st.list);
     // moveSiteRecords() was a one-off and is switched off
     if (kind === "works") seedDailyRecords();
-    if (kind === "dayworks"){ unmoveLadderRecord(); seedVariations().then(patchWall70).then(patchFrameW33).then(oneOffFixes14Oct).then(seedCraneDelays).then(patchProtestDelay).then(rewordSeeded).then(rewordR115).then(patchInfill150).then(dropStaleRewords).then(stripValuingAll).then(kangoAll).then(patchB3bSteel).then(patchBoxOutsW13).then(patchKGuardLen).then(patchKGuardZ1).then(patchCorbelVictor).then(dropWall111Delay).then(patchShutterBeforeAfter).then(patchShutterDates).then(patchShutterQty).then(patchConcrete13Crew).then(patchCrane23End).then(patchCrane23AllDay).then(patchExpJoint24).then(patchCrane23Mobile).then(patchCrane23BlackHat).then(patchCrane23Day2).then(patchCrane23Wall51).then(patchCrane23Cages).then(patchBoltsCornel).then(patchCrane23Back).then(patchTower27End).then(patchTower27Second).then(patchCrane23Wed).then(patchMobile27Split).then(patchW41Plant).then(patchW41H25).then(patchTower30End).then(patchCrane23Short).then(patchBanksman01).then(patchBanksman01b).then(patchTower02Start).then(patchTower02Pour).then(retryLockTimeouts); }
+    if (kind === "dayworks"){ unmoveLadderRecord(); seedVariations().then(patchWall70).then(patchFrameW33).then(oneOffFixes14Oct).then(seedCraneDelays).then(patchProtestDelay).then(rewordSeeded).then(rewordR115).then(patchInfill150).then(dropStaleRewords).then(stripValuingAll).then(kangoAll).then(patchB3bSteel).then(patchBoxOutsW13).then(patchKGuardLen).then(patchKGuardZ1).then(patchCorbelVictor).then(dropWall111Delay).then(patchShutterBeforeAfter).then(patchShutterDates).then(patchShutterQty).then(patchConcrete13Crew).then(patchCrane23End).then(patchCrane23AllDay).then(patchExpJoint24).then(patchCrane23Mobile).then(patchCrane23BlackHat).then(patchCrane23Day2).then(patchCrane23Wall51).then(patchCrane23Cages).then(patchBoltsCornel).then(patchCrane23Back).then(patchTower27End).then(patchTower27Second).then(patchCrane23Wed).then(patchMobile27Split).then(patchW41Plant).then(patchW41H25).then(patchTower30End).then(patchCrane23Short).then(patchBanksman01).then(patchBanksman01b).then(patchTower02Start).then(patchTower02Pour).then(patchTower02End).then(retryLockTimeouts); }
   }catch(e){
     st.loadFailed = !st.list;
     if (!quiet) connectionTrouble();
@@ -3690,6 +3690,25 @@ async function patchTower27Second(){
     if (S.view === "dayworks") render();
   }catch(e){}
 }
+async function patchTower02End(){
+  try{
+    if (!RS("dayworks") || !RS("dayworks").list || await kvGet("fixTower02End")) return;
+    const K = KINDS.dayworks, v = DL_SEEDS.find(x => x.key === "dlSeed20261202tower");
+    const r = mergedRecords("dayworks").find(x => x.id === v.id);
+    if (!r) return;
+    if (/15:45/.test(String(r.description || ""))){ await kvSet("fixTower02End", true); return; }
+    const rec = {};
+    K.textFields.forEach(k => rec[k] = r[k] == null ? "" : r[k]);
+    ["chippies", "fixers", "operatives"].forEach(k => rec[k] = +r[k] || 0);
+    rec.start = v.start; rec.end = v.end; rec.location = v.location;
+    const kept = {};
+    Object.entries(parseDet(r.description).det).forEach(([k, val]) => { if (val) kept["x_" + k] = val; });
+    rec.description = composeDet(v.work, {...rec, ...kept, x_causeInfo: v.det.x_causeInfo, x_effect: v.det.x_effect, x_zone: v.det.x_zone});
+    await queueRecordSave("dayworks", rec, [], []);
+    await kvSet("fixTower02End", true);
+    if (S.view === "dayworks") render();
+  }catch(e){}
+}
 async function patchTower02Pour(){
   try{
     if (!RS("dayworks") || !RS("dayworks").list || await kvGet("fixTower02Pour")) return;
@@ -4107,12 +4126,12 @@ const DL_SEEDS = [{
     x_causeInfo: "Tower crane not working from 07:00 to 10:30 on Monday 30 November 2026; mobile crane contracted to Ducon for the precast installation, not available to NBF",
     x_co: "JJ Rhatigan", x_effect: "No crane lifts available to NBF from 07:00 to 10:30 (3 hours 30 minutes). NBF reserves its entitlement to an extension of time and to recover any associated costs"},
 }, {
-  key: "dlSeed20261202tower", id: "dw-dl-2026-12-02-tower", date: "2026-12-02", start: "13:30", end: "17:00", copyFrom: "-", photos: [],
+  key: "dlSeed20261202tower", id: "dw-dl-2026-12-02-tower", date: "2026-12-02", start: "13:30", end: "15:45", copyFrom: "-", photos: [],
   location: "First floor, Zone 3: Walls 14, 16, 42, 46, 47 and 48 (tower crane)",
-  work: "From 13:30 on Wednesday 2 December 2026 the tower crane has been out of operation because of a problem with the tower crane generator, so NBF has not been able to carry out any lifts with it since 13:30. Because of this, the concrete pour for Walls 14, 16, 42, 46, 47 and 48 (first floor, Zone 3), which was to be poured today, had to be cancelled: the concrete wagon had arrived on site and had to be sent away, and the concrete has been re-ordered for 07:00 on Thursday 3 December 2026. The tower crane was needed for the concreting. NBF has been using the mobile crane instead for standing shutters in Zone 3, as the work is close to the mobile crane's position, but the mobile crane could not be used for the pour. As shown in the attached photographs.",
+  work: "From 13:30 to 15:45 on Wednesday 2 December 2026 the tower crane was out of operation because of a problem with the tower crane generator, so NBF could not carry out any lifts with it during that time. The tower crane was back in operation at 15:45. Because of this, the concrete pour for Walls 14, 16, 42, 46, 47 and 48 (first floor, Zone 3), which was to be poured today, had to be cancelled: the concrete wagon had arrived on site and had to be sent away, and the concrete has been re-ordered for 07:00 on Thursday 3 December 2026. The tower crane was needed for the concreting. NBF used the mobile crane instead for standing shutters in Zone 3, as the work is close to the mobile crane's position, but the mobile crane could not be used for the pour. As shown in the attached photographs.",
   det: {x_zone: "Zone 3", x_cause: "Crane breakdown",
-    x_causeInfo: "Tower crane out of operation from 13:30 on Wednesday 2 December 2026 because of a problem with the tower crane generator; the tower crane was needed for the concrete pour",
-    x_co: "JJ Rhatigan", x_effect: "No tower crane lifts available to NBF from 13:30. Concrete pour to Walls 14, 16, 42, 46, 47 and 48 (first floor, Zone 3) cancelled, the concrete wagon on site sent away, and the pour re-ordered for 07:00 on Thursday 3 December 2026. Mobile crane used for standing shutters in Zone 3 only. NBF reserves its entitlement to an extension of time and to recover any associated costs"},
+    x_causeInfo: "Tower crane out of operation from 13:30 to 15:45 on Wednesday 2 December 2026 because of a problem with the tower crane generator; the tower crane was needed for the concrete pour",
+    x_co: "JJ Rhatigan", x_effect: "No tower crane lifts available to NBF from 13:30 to 15:45 (2 hours 15 minutes). Concrete pour to Walls 14, 16, 42, 46, 47 and 48 (first floor, Zone 3) cancelled, the concrete wagon on site sent away, and the pour re-ordered for 07:00 on Thursday 3 December 2026. Mobile crane used for standing shutters in Zone 3 only. NBF reserves its entitlement to an extension of time and to recover any associated costs"},
 }];
 async function seedCraneDelays(){
   try{ if (S.dlSeeding || !RS("dayworks") || !RS("dayworks").list) return; }catch(e){ return; }
