@@ -6968,6 +6968,8 @@ function ciPaid(l, dayIdx, s, f){
 }
 const ciMonday = isoDate => { const d = new Date(isoDate + "T12:00:00"); const k = (d.getDay() + 6) % 7; d.setDate(d.getDate() - k); return iso(d); };
 const ciDayIdx = isoDate => (new Date(isoDate + "T12:00:00").getDay() + 6) % 7;
+// Jack adds his own times, so the Clock-ins page leaves him out completely
+const ciSkip = n => /^jack aylward$/.test(ciNorm(n).join(" "));
 async function ciStore(){ return (await kvGet("clockins")) || {}; }
 async function ciAliases(){ if (!CI.alias) CI.alias = (await kvGet("clockinAlias")) || {}; return CI.alias; }
 
@@ -7105,7 +7107,7 @@ async function ciRead(files){
       const {data} = await w.recognize(await ciImage(files[i]));
       const p = ciParse(data);
       if (!date && p.date) date = p.date;
-      for (const r of p.rows) if (!all.some(x => ciNorm(x.name).join(" ") === ciNorm(r.name).join(" "))) all.push(r);
+      for (const r of p.rows) if (!ciSkip(r.name) && !all.some(x => ciNorm(x.name).join(" ") === ciNorm(r.name).join(" "))) all.push(r);
     }
     date = date || CI.date || todayIso();
     if (!all.length) throw new Error("No names with times found. Check they're HammerTech site diary screenshots.");
@@ -7123,6 +7125,9 @@ async function ciRead(files){
 const niceDate = d => { const x = new Date(d + "T12:00:00"); return x.toLocaleDateString("en-IE", {weekday: "short", day: "numeric", month: "short"}); };
 async function ciRefresh(){
   const store = await ciStore();
+  let purged = false;
+  for (const d of Object.values(store)){ const n = d.rows.length; d.rows = d.rows.filter(r => !ciSkip(r.name)); if (d.rows.length !== n) purged = true; }
+  if (purged) await kvSet("clockins", store);
   CI.store = store; await ciAliases();
   if (!CI.date){ const ds = Object.keys(store).sort(); CI.date = ds.length ? ds[ds.length - 1] : todayIso(); }
   CI.loaded = true;
@@ -7134,7 +7139,7 @@ async function ciRefresh(){
 function clockinsHtml(){
   if (!CI.loaded){ ciRefresh(); return `<div class="loading"><span class="spin"></span>Loading…</div>`; }
   const date = CI.date, week = ciMonday(date), di = ciDayIdx(date), lads = ciWeekLads(week);
-  const day = (CI.store[date] || {}).rows || [];
+  const day = ((CI.store[date] || {}).rows || []).filter(r => !ciSkip(r.name));
   const pastState = CI.past[week] || {};
   const head = `<div class="ci-top">
     <button class="btn" data-ci="upload" ${CI.busy ? "disabled" : ""}>${CI.busy ? '<span class="spin light"></span>Reading…' : "Upload clock-in screenshots"}</button>
@@ -7167,6 +7172,7 @@ function clockinsHtml(){
     const d = dayIso(week, i), rows = (CI.store[d] || {}).rows;
     if (!rows) continue;
     for (const r of rows){
+      if (ciSkip(r.name)) continue;
       const id = ciMatch(r.name, lads, alias), l = lads.find(x => x.id === id);
       if (!l) continue;
       const p = ciPaid(l, i, ciMin(r.start), ciMin(r.finish));
@@ -7174,7 +7180,7 @@ function clockinsHtml(){
     }
   }
   const read = [0,1,2,3,4,5].map(i => !!CI.store[dayIso(week, i)]);
-  const weekLads = lads.filter(l => grid[l.id] || read.some((ok, i) => ok && Number((l.hours || [])[i]) > 0));
+  const weekLads = lads.filter(l => !ciSkip(l.name)).filter(l => grid[l.id] || read.some((ok, i) => ok && Number((l.hours || [])[i]) > 0));
   let bad = 0;
   const wRows = weekLads.map(l => {
     let tc = 0, ty = 0;
