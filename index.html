@@ -2517,14 +2517,14 @@ const KINDS = {
     rowTitle: r => { const ref = parseDet(r.description).det.ref; return (ref ? ref + " · " : "") + (r.location || ""); },
     rowSub: r => { const n = dwDays(r).length; return `${n > 1 ? n + " days, " + fmtH(dwHours(r)) + " hrs" : r.start + " – " + r.end}, ${menText(r)}`; },
     rowTag: r => typeLabel(r.type),
-    rowSide: r => `<b>${fmtH(r.manHours || 0)}</b><span class="small muted">man-hrs</span>`,
+    rowSide: r => r.type === "Crane delay" ? `<b>${fmtH(dwHours(r) || 0)}</b><span class="small muted">hrs</span>` : `<b>${fmtH(r.manHours || 0)}</b><span class="small muted">man-hrs</span>`,
     detailRows: r => `
       <tr><th>Type</th><td>${esc(typeLabel(r.type))}</td></tr>
       ${parseDet(r.description).det.ref ? `<tr><th>Ref</th><td>${esc(parseDet(r.description).det.ref)}</td></tr>` : ""}
       <tr><th>Date / time</th><td>${dwDays(r).map(d => `${esc(niceYmd(d.date))}, ${esc(d.start)} – ${esc(d.end)} (${fmtH(spanHrs(d.start, d.end))} hrs)`).join("<br>")}${dwDays(r).length > 1 ? `<br><b>Total ${fmtH(r.hours||0)} hrs</b>` : ""}</td></tr>
       <tr><th>Location</th><td>${esc(r.location)}</td></tr>
       <tr><th>Men</th><td>${esc(menText(r))}</td></tr>
-      <tr><th>Man-hours</th><td>${fmtH(r.manHours||0)}</td></tr>
+      ${r.type === "Crane delay" ? `<tr><th>Total delay</th><td>${fmtH(dwHours(r) || 0)} hrs</td></tr>` : `<tr><th>Man-hours</th><td>${fmtH(r.manHours||0)}</td></tr>`}
       ${detRowsHtml(r)}`,
     weekSummary: list => `${fmtH(list.reduce((a,r)=>a+(r.manHours||0),0))} man-hours this week`,
     pdfNote: "Weekly report: totals, a summary table and every variation and crane delay between the dates in full, with photos. Save as PDF: every variation and delay between the dates, with photos.",
