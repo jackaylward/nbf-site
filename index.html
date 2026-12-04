@@ -2759,7 +2759,7 @@ async function loadRecords(kind, quiet){
     cacheSet("records:" + kind, st.list);
     // moveSiteRecords() was a one-off and is switched off
     if (kind === "works") seedDailyRecords();
-    if (kind === "dayworks"){ unmoveLadderRecord(); seedVariations().then(patchWall70).then(patchFrameW33).then(oneOffFixes14Oct).then(seedCraneDelays).then(patchProtestDelay).then(rewordSeeded).then(rewordR115).then(patchInfill150).then(dropStaleRewords).then(stripValuingAll).then(kangoAll).then(patchB3bSteel).then(patchBoxOutsW13).then(patchKGuardLen).then(patchKGuardZ1).then(patchCorbelVictor).then(dropWall111Delay).then(patchShutterBeforeAfter).then(patchShutterDates).then(patchShutterQty).then(patchConcrete13Crew).then(patchCrane23End).then(patchCrane23AllDay).then(patchExpJoint24).then(patchCrane23Mobile).then(patchCrane23BlackHat).then(patchCrane23Day2).then(patchCrane23Wall51).then(patchCrane23Cages).then(patchBoltsCornel).then(patchCrane23Back).then(patchTower27End).then(patchTower27Second).then(patchCrane23Wed).then(patchMobile27Split).then(patchW41Plant).then(patchW41H25).then(patchTower30End).then(patchCrane23Short).then(patchBanksman01).then(patchBanksman01b).then(patchTower02Start).then(patchTower02Pour).then(patchTower02End).then(patchColumnFall).then(patchColumnBolts).then(patchColumnNoHardened).then(patchColumnC1).then(patchPlanks0412Time).then(retryLockTimeouts); }
+    if (kind === "dayworks"){ unmoveLadderRecord(); seedVariations().then(patchWall70).then(patchFrameW33).then(oneOffFixes14Oct).then(seedCraneDelays).then(patchProtestDelay).then(rewordSeeded).then(rewordR115).then(patchInfill150).then(dropStaleRewords).then(stripValuingAll).then(kangoAll).then(patchB3bSteel).then(patchBoxOutsW13).then(patchKGuardLen).then(patchKGuardZ1).then(patchCorbelVictor).then(dropWall111Delay).then(patchShutterBeforeAfter).then(patchShutterDates).then(patchShutterQty).then(patchConcrete13Crew).then(patchCrane23End).then(patchCrane23AllDay).then(patchExpJoint24).then(patchCrane23Mobile).then(patchCrane23BlackHat).then(patchCrane23Day2).then(patchCrane23Wall51).then(patchCrane23Cages).then(patchBoltsCornel).then(patchCrane23Back).then(patchTower27End).then(patchTower27Second).then(patchCrane23Wed).then(patchMobile27Split).then(patchW41Plant).then(patchW41H25).then(patchTower30End).then(patchCrane23Short).then(patchBanksman01).then(patchBanksman01b).then(patchTower02Start).then(patchTower02Pour).then(patchTower02End).then(patchColumnFall).then(patchColumnBolts).then(patchColumnNoHardened).then(patchColumnC1).then(patchPlanks0412Time).then(dropBanksman0412).then(patchPlanks0412Crew).then(retryLockTimeouts); }
   }catch(e){
     st.loadFailed = !st.list;
     if (!quiet) connectionTrouble();
@@ -3491,24 +3491,25 @@ const VO_SEEDS = [{
     x_mats: "Plywood shuttering",
     x_days: "03/12/2026 09:00 to 12:00"},
 }, {
-  // Fri 4 Dec from 07:00 (end time to be updated by Jack): NBF banking the tower crane, one at a time: Denis O'Riordan, Razvan Claudiu Schiopu or Victor Gudumac
-  key: "voSeedBanksman0412", ids: ["dw-vo-banksman-0412"], photos: [], whoName: "Denis O'Riordan, Razvan Claudiu Schiopu or Victor Gudumac (one at a time)", crew: {operatives: 1},
-  days: [["2026-12-04", "07:00", "12:30", "Time: Friday 4 December 2026, from 07:00 (ongoing, finish time to be confirmed), 1 operative at a time (Denis O'Riordan, Razvan Claudiu Schiopu or Victor Gudumac)"]],
-  who: "", location: "Site: tower crane lifts for NBF",
-  work: d => `From 07:00 on Friday 4 December 2026 JJ Rhatigan has not provided a banksman for the tower crane. So that NBF's lifts can go ahead, NBF has had one of its own people acting as banksman for the tower crane at all times: Denis O'Riordan, Razvan Claudiu Schiopu or Victor Gudumac, each of whom is taken off his own work while banking. Providing a banksman for the tower crane is not NBF's work. As shown in the attached photographs. ${d}.`,
-  det: {x_why: "Providing a banksman for the tower crane is the main contractor's responsibility, not NBF's, and is outside NBF's agreed scope and price",
+  // Fri 4 Dec 10:00-12:00, 2 carpenters (one banking the crane): 7 no. precast planks moved 100 mm and 3 no. placed into position with the tower crane
+  key: "voSeedPlanks0412", ids: ["dw-vo-planks-moved-0412"], photos: [], whoName: "", crew: {chippies: 2},
+  days: [["2026-12-04", "10:00", "12:00", "Time: Friday 4 December 2026, 10:00 to 12:00, 2 hours, 2 carpenters (one of them banking the tower crane), 4 man-hours"]],
+  who: "", location: "Precast planks as highlighted on the attached photographs",
+  work: d => `Moving 7 no. installed precast planks 100 mm each and placing 3 no. precast planks into position, all with the tower crane, with one of the two carpenters banking the crane. The attached photographs show the planks highlighted, marking which were moved and which were placed. Moving and placing precast planks is not NBF's work. ${d}.`,
+  det: {x_why: "Moving and placing precast planks is not formwork and is outside NBF's agreed scope and price",
     x_co: "JJ Rhatigan",
-    x_qty: "1 no. NBF operative acting as banksman for the tower crane from 07:00 (Denis O'Riordan, Razvan Claudiu Schiopu or Victor Gudumac), ongoing"},
-}, {
-  // Fri 4 Dec 10:00-12:00 (crew to be confirmed by Jack): 7 no. precast planks moved 100 mm each with the tower crane; Jack to upload a marked-up drawing to the app
-  key: "voSeedPlanks0412", ids: ["dw-vo-planks-moved-0412"], photos: [], whoName: "", crew: {operatives: 1},
-  days: [["2026-12-04", "10:00", "12:00", "Time: Friday 4 December 2026, 10:00 to 12:00, 2 hours"]],
-  who: "", location: "Precast planks as marked on the attached drawing",
-  work: d => `Moving 7 no. installed precast planks with the tower crane, each plank moved 100 mm, as marked on the attached drawing and as shown in the attached photographs. Repositioning precast planks after they have been installed is not NBF's work. ${d}.`,
-  det: {x_why: "Repositioning installed precast planks is not formwork and is outside NBF's agreed scope and price",
-    x_co: "JJ Rhatigan",
-    x_qty: "7 no. precast planks moved 100 mm each",
+    x_qty: "7 no. precast planks moved 100 mm each; 3 no. precast planks placed into position",
     x_plant: "Tower crane"},
+}, {
+  // Fri 4 Dec (time assumed 07:00-12:00), 5 hours, Constantin Roman: 300 mm broken out with a Kango at the end of Wall 51 where it meets Wall 33, and at the end of Wall 33 where the beam runs to, so the beam rebar can be tied in at each end
+  key: "voSeedW51W33BreakOut", ids: ["dw-vo-w51-w33-breakout-0412"], photos: [], whoName: "Constantin Roman", crew: {operatives: 1},
+  days: [["2026-12-04", "07:00", "12:00", "Time: Friday 4 December 2026, 5 hours, 1 general operative (Constantin Roman), 5 man-hours"]],
+  who: "", location: "First floor: end of Wall 51 where it meets Wall 33, and the end of Wall 33 where the beam runs to",
+  work: d => `Breaking out 300 mm of concrete with a Kango at two locations on the first floor: at the end of Wall 51 where it meets Wall 33, and at the end of Wall 33, where a beam runs from the junction of Walls 51 and 33 to the end of Wall 33. The concrete was broken out so that the beam reinforcement could be tied in at each end. As shown in the attached photographs. ${d}.`,
+  det: {x_why: "Breaking out concrete so the beam reinforcement can be tied in is additional formwork work, outside NBF's agreed scope and price",
+    x_co: "JJ Rhatigan",
+    x_qty: "300 mm of concrete broken out at the end of Wall 51 (at Wall 33) and at the end of Wall 33",
+    x_plant: "Kango"},
 }];
 async function seedVariations(){
   try{ if (S.voSeeding || !RS("dayworks") || !RS("dayworks").list || !(S.lads || []).length) return; }catch(e){ return; }
@@ -3971,6 +3972,34 @@ async function patchPlanks0412Time(){
     rec.description = composeDet(v.work(v.days[0][3]), {...rec, ...kept});
     await queueRecordSave("dayworks", rec, [], []);
     await kvSet("fixPlanks0412Time", true);
+    if (S.view === "dayworks") render();
+  }catch(e){}
+}
+async function dropBanksman0412(){
+  // Jack, 4 Dec: scratch today's crane banking variation
+  try{
+    if (!RS("dayworks") || !RS("dayworks").list || await kvGet("dropBanksman0412")) return;
+    if (mergedRecords("dayworks").some(r => r.id === "dw-vo-banksman-0412")) await queueRecordDelete("dayworks", "dw-vo-banksman-0412");
+    await kvSet("dropBanksman0412", true);
+    if (S.view === "dayworks") render();
+  }catch(e){}
+}
+async function patchPlanks0412Crew(){
+  try{
+    if (!RS("dayworks") || !RS("dayworks").list || await kvGet("fixPlanks0412Crew")) return;
+    const K = KINDS.dayworks, v = VO_SEEDS.find(x => x.key === "voSeedPlanks0412");
+    const r = mergedRecords("dayworks").find(x => x.id === v.ids[0]);
+    if (!r) return;
+    if (/placed into position/.test(String(r.description || ""))){ await kvSet("fixPlanks0412Crew", true); return; }
+    const rec = {};
+    K.textFields.forEach(k => rec[k] = r[k] == null ? "" : r[k]);
+    rec.chippies = 2; rec.fixers = 0; rec.operatives = 0;
+    rec.start = "10:00"; rec.end = "12:00"; rec.location = v.location;
+    const kept = {};
+    Object.entries(parseDet(r.description).det).forEach(([k, val]) => { if (val) kept["x_" + k] = val; });
+    rec.description = composeDet(v.work(v.days[0][3]), {...rec, ...kept, x_why: v.det.x_why, x_qty: v.det.x_qty});
+    await queueRecordSave("dayworks", rec, [], []);
+    await kvSet("fixPlanks0412Crew", true);
     if (S.view === "dayworks") render();
   }catch(e){}
 }
