@@ -2759,7 +2759,7 @@ async function loadRecords(kind, quiet){
     cacheSet("records:" + kind, st.list);
     // moveSiteRecords() was a one-off and is switched off
     if (kind === "works") seedDailyRecords();
-    if (kind === "dayworks"){ unmoveLadderRecord(); seedVariations().then(patchWall70).then(patchFrameW33).then(oneOffFixes14Oct).then(seedCraneDelays).then(patchProtestDelay).then(rewordSeeded).then(rewordR115).then(patchInfill150).then(dropStaleRewords).then(stripValuingAll).then(kangoAll).then(patchB3bSteel).then(patchBoxOutsW13).then(patchKGuardLen).then(patchKGuardZ1).then(patchCorbelVictor).then(dropWall111Delay).then(patchShutterBeforeAfter).then(patchShutterDates).then(patchShutterQty).then(patchConcrete13Crew).then(patchCrane23End).then(patchCrane23AllDay).then(patchExpJoint24).then(patchCrane23Mobile).then(patchCrane23BlackHat).then(patchCrane23Day2).then(patchCrane23Wall51).then(patchCrane23Cages).then(patchBoltsCornel).then(patchCrane23Back).then(patchTower27End).then(patchTower27Second).then(patchCrane23Wed).then(patchMobile27Split).then(patchW41Plant).then(patchW41H25).then(patchTower30End).then(patchCrane23Short).then(patchBanksman01).then(patchBanksman01b).then(patchTower02Start).then(patchTower02Pour).then(patchTower02End).then(patchColumnFall).then(patchColumnBolts).then(retryLockTimeouts); }
+    if (kind === "dayworks"){ unmoveLadderRecord(); seedVariations().then(patchWall70).then(patchFrameW33).then(oneOffFixes14Oct).then(seedCraneDelays).then(patchProtestDelay).then(rewordSeeded).then(rewordR115).then(patchInfill150).then(dropStaleRewords).then(stripValuingAll).then(kangoAll).then(patchB3bSteel).then(patchBoxOutsW13).then(patchKGuardLen).then(patchKGuardZ1).then(patchCorbelVictor).then(dropWall111Delay).then(patchShutterBeforeAfter).then(patchShutterDates).then(patchShutterQty).then(patchConcrete13Crew).then(patchCrane23End).then(patchCrane23AllDay).then(patchExpJoint24).then(patchCrane23Mobile).then(patchCrane23BlackHat).then(patchCrane23Day2).then(patchCrane23Wall51).then(patchCrane23Cages).then(patchBoltsCornel).then(patchCrane23Back).then(patchTower27End).then(patchTower27Second).then(patchCrane23Wed).then(patchMobile27Split).then(patchW41Plant).then(patchW41H25).then(patchTower30End).then(patchCrane23Short).then(patchBanksman01).then(patchBanksman01b).then(patchTower02Start).then(patchTower02Pour).then(patchTower02End).then(patchColumnFall).then(patchColumnBolts).then(patchColumnNoHardened).then(retryLockTimeouts); }
   }catch(e){
     st.loadFailed = !st.list;
     if (!quiet) connectionTrouble();
@@ -3481,9 +3481,9 @@ const VO_SEEDS = [{
   key: "voSeedW50CorbelFall", ids: ["dw-vo-w50-corbel-fall"], photos: [], whoName: "Ovidiu Robert Maftei, Mihai Roman (break-out and shuttering); Vitalie Nicoara (pour)", crew: {chippies: 1, operatives: 1},
   days: [["2026-12-02", "14:00", "17:00", "Time: Wednesday 2 December 2026, 14:00 to 17:00, breaking out, 2 operatives (Ovidiu Robert Maftei, Mihai Roman), 6 man-hours; Thursday 3 December 2026, from 09:00, 3 hours, plywood shuttering and letterbox, 2 operatives (Ovidiu Robert Maftei, Mihai Roman), 6 man-hours; Thursday 3 December 2026, from 15:00, 1 hour, pouring, 1 operative (Vitalie Nicoara), 1 man-hour; 13 man-hours in total"]],
   who: "", location: "First floor: top of the concrete column carrying the steel beam",
-  work: d => `Re-forming the top of the concrete column that carries a steel beam, first floor, to give a fall for the steel beam. On Wednesday 2 December 2026 from 14:00, the hardened concrete at the top of the column was broken out to a depth of 400 mm with a Kango, working from a MEWP, to release the bolts holding down the steel beam. On Thursday 3 December 2026 from 09:00, the plywood shuttering and the letterbox were made up again, and at 15:00 the same day the column top was poured again. This work was needed so that the steel beam could sit with a fall. As shown in the attached photographs. ${d}.`,
+  work: d => `Re-forming the top of the concrete column that carries a steel beam, first floor, to give a fall for the steel beam. On Wednesday 2 December 2026 from 14:00, the concrete at the top of the column was broken out to a depth of 400 mm with a Kango, working from a MEWP, to release the bolts holding down the steel beam. On Thursday 3 December 2026 from 09:00, the plywood shuttering and the letterbox were made up again, and at 15:00 the same day the column top was poured again. This work was needed so that the steel beam could sit with a fall. As shown in the attached photographs. ${d}.`,
   det: {x_zone: "",
-    x_why: "Breaking out hardened concrete, re-forming the shuttering and letterbox and re-pouring the column top to give a fall for the steel beam is additional work, outside NBF's agreed scope and price",
+    x_why: "Breaking out concrete, re-forming the shuttering and letterbox and re-pouring the column top to give a fall for the steel beam is additional work, outside NBF's agreed scope and price",
     x_co: "JJ Rhatigan",
     x_qty: "Concrete broken out 400 mm deep at the top of the column to release the steel beam bolts; plywood shuttering and letterbox made up again; column top re-poured",
     x_plant: "Kango and MEWP",
@@ -3892,6 +3892,26 @@ async function patchColumnBolts(){
     rec.description = composeDet(v.work(v.days[0][3]), {...rec, ...kept, x_why: v.det.x_why, x_qty: v.det.x_qty, x_drg: "", x_zone: ""});
     await queueRecordSave("dayworks", rec, [], []);
     await kvSet("fixColumnBolts", true);
+    if (S.view === "dayworks") render();
+  }catch(e){}
+}
+async function patchColumnNoHardened(){
+  try{
+    if (!RS("dayworks") || !RS("dayworks").list || await kvGet("fixColumnNoHardened")) return;
+    const K = KINDS.dayworks, v = VO_SEEDS.find(x => x.key === "voSeedW50CorbelFall");
+    const r = mergedRecords("dayworks").find(x => x.id === v.ids[0]);
+    if (!r) return;
+    if (!/hardened/.test(String(r.description || ""))){ await kvSet("fixColumnNoHardened", true); return; }
+    const rec = {};
+    K.textFields.forEach(k => rec[k] = r[k] == null ? "" : r[k]);
+    ["chippies", "fixers", "operatives"].forEach(k => rec[k] = +r[k] || 0);
+    rec.location = v.location;
+    const kept = {};
+    Object.entries(parseDet(r.description).det).forEach(([k, val]) => { if (val) kept["x_" + k] = val; });
+    delete kept.x_drg;
+    rec.description = composeDet(v.work(v.days[0][3]), {...rec, ...kept, x_why: v.det.x_why, x_qty: v.det.x_qty, x_drg: "", x_zone: ""});
+    await queueRecordSave("dayworks", rec, [], []);
+    await kvSet("fixColumnNoHardened", true);
     if (S.view === "dayworks") render();
   }catch(e){}
 }
