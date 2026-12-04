@@ -3490,6 +3490,25 @@ const VO_SEEDS = [{
     x_plant: "Kango and MEWP",
     x_mats: "Plywood shuttering",
     x_days: "03/12/2026 09:00 to 12:00"},
+}, {
+  // Fri 4 Dec from 07:00 (end time to be updated by Jack): NBF banking the tower crane, one at a time: Denis O'Riordan, Razvan Claudiu Schiopu or Victor Gudumac
+  key: "voSeedBanksman0412", ids: ["dw-vo-banksman-0412"], photos: [], whoName: "Denis O'Riordan, Razvan Claudiu Schiopu or Victor Gudumac (one at a time)", crew: {operatives: 1},
+  days: [["2026-12-04", "07:00", "12:30", "Time: Friday 4 December 2026, from 07:00 (ongoing, finish time to be confirmed), 1 operative at a time (Denis O'Riordan, Razvan Claudiu Schiopu or Victor Gudumac)"]],
+  who: "", location: "Site: tower crane lifts for NBF",
+  work: d => `From 07:00 on Friday 4 December 2026 JJ Rhatigan has not provided a banksman for the tower crane. So that NBF's lifts can go ahead, NBF has had one of its own people acting as banksman for the tower crane at all times: Denis O'Riordan, Razvan Claudiu Schiopu or Victor Gudumac, each of whom is taken off his own work while banking. Providing a banksman for the tower crane is not NBF's work. As shown in the attached photographs. ${d}.`,
+  det: {x_why: "Providing a banksman for the tower crane is the main contractor's responsibility, not NBF's, and is outside NBF's agreed scope and price",
+    x_co: "JJ Rhatigan",
+    x_qty: "1 no. NBF operative acting as banksman for the tower crane from 07:00 (Denis O'Riordan, Razvan Claudiu Schiopu or Victor Gudumac), ongoing"},
+}, {
+  // Fri 4 Dec, 2 hours (time and crew to be confirmed by Jack): 7 no. precast planks moved 100 mm each with the tower crane; Jack to upload a marked-up drawing to the app
+  key: "voSeedPlanks0412", ids: ["dw-vo-planks-moved-0412"], photos: [], whoName: "", crew: {operatives: 1},
+  days: [["2026-12-04", "07:00", "09:00", "Time: Friday 4 December 2026, 2 hours"]],
+  who: "", location: "Precast planks as marked on the attached drawing",
+  work: d => `Moving 7 no. installed precast planks with the tower crane, each plank moved 100 mm, as marked on the attached drawing and as shown in the attached photographs. Repositioning precast planks after they have been installed is not NBF's work. ${d}.`,
+  det: {x_why: "Repositioning installed precast planks is not formwork and is outside NBF's agreed scope and price",
+    x_co: "JJ Rhatigan",
+    x_qty: "7 no. precast planks moved 100 mm each",
+    x_plant: "Tower crane"},
 }];
 async function seedVariations(){
   try{ if (S.voSeeding || !RS("dayworks") || !RS("dayworks").list || !(S.lads || []).length) return; }catch(e){ return; }
