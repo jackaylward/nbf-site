@@ -2759,7 +2759,7 @@ async function loadRecords(kind, quiet){
     cacheSet("records:" + kind, st.list);
     // moveSiteRecords() was a one-off and is switched off
     if (kind === "works") seedDailyRecords();
-    if (kind === "dayworks"){ unmoveLadderRecord(); seedVariations().then(patchWall70).then(patchFrameW33).then(oneOffFixes14Oct).then(seedCraneDelays).then(patchProtestDelay).then(rewordSeeded).then(rewordR115).then(patchInfill150).then(dropStaleRewords).then(stripValuingAll).then(kangoAll).then(patchB3bSteel).then(patchBoxOutsW13).then(patchKGuardLen).then(patchKGuardZ1).then(patchCorbelVictor).then(dropWall111Delay).then(patchShutterBeforeAfter).then(patchShutterDates).then(patchShutterQty).then(patchConcrete13Crew).then(patchCrane23End).then(patchCrane23AllDay).then(patchExpJoint24).then(patchCrane23Mobile).then(patchCrane23BlackHat).then(patchCrane23Day2).then(patchCrane23Wall51).then(patchCrane23Cages).then(patchBoltsCornel).then(patchCrane23Back).then(patchTower27End).then(patchTower27Second).then(patchCrane23Wed).then(patchMobile27Split).then(patchW41Plant).then(patchW41H25).then(patchTower30End).then(patchCrane23Short).then(patchBanksman01).then(patchBanksman01b).then(patchTower02Start).then(patchTower02Pour).then(patchTower02End).then(patchColumnFall).then(patchColumnBolts).then(patchColumnNoHardened).then(patchColumnC1).then(patchPlanks0412Time).then(dropBanksman0412).then(patchPlanks0412Crew).then(patchPlanks0412Loc).then(patchBreakOut0412Time).then(patchPlanks0412Names).then(patchPlanks0412Four).then(patchPlanks0412Placed).then(patchBreakOut0412Sat).then(retryLockTimeouts); }
+    if (kind === "dayworks"){ unmoveLadderRecord(); seedVariations().then(patchWall70).then(patchFrameW33).then(oneOffFixes14Oct).then(seedCraneDelays).then(patchProtestDelay).then(rewordSeeded).then(rewordR115).then(patchInfill150).then(dropStaleRewords).then(stripValuingAll).then(kangoAll).then(patchB3bSteel).then(patchBoxOutsW13).then(patchKGuardLen).then(patchKGuardZ1).then(patchCorbelVictor).then(dropWall111Delay).then(patchShutterBeforeAfter).then(patchShutterDates).then(patchShutterQty).then(patchConcrete13Crew).then(patchCrane23End).then(patchCrane23AllDay).then(patchExpJoint24).then(patchCrane23Mobile).then(patchCrane23BlackHat).then(patchCrane23Day2).then(patchCrane23Wall51).then(patchCrane23Cages).then(patchBoltsCornel).then(patchCrane23Back).then(patchTower27End).then(patchTower27Second).then(patchCrane23Wed).then(patchMobile27Split).then(patchW41Plant).then(patchW41H25).then(patchTower30End).then(patchCrane23Short).then(patchBanksman01).then(patchBanksman01b).then(patchTower02Start).then(patchTower02Pour).then(patchTower02End).then(patchColumnFall).then(patchColumnBolts).then(patchColumnNoHardened).then(patchColumnC1).then(patchPlanks0412Time).then(dropBanksman0412).then(patchPlanks0412Crew).then(patchPlanks0412Loc).then(patchBreakOut0412Time).then(patchPlanks0412Names).then(patchPlanks0412Four).then(patchPlanks0412Placed).then(patchBreakOut0412Sat).then(patchBreakOut0412Beam).then(retryLockTimeouts); }
   }catch(e){
     st.loadFailed = !st.list;
     if (!quiet) connectionTrouble();
@@ -3507,11 +3507,13 @@ const VO_SEEDS = [{
   key: "voSeedW51W33BreakOut", ids: ["dw-vo-w51-w33-breakout-0412"], photos: [], whoName: "Constantin Roman", crew: {operatives: 1},
   days: [["2026-12-04", "10:00", "15:00", "Time: Friday 4 December 2026, 10:00 to 15:00, 5 hours, 1 general operative (Constantin Roman), 5 man-hours; Saturday 5 December 2026, from 08:00, 5 hours, 1 general operative (Constantin Roman), 5 man-hours; 10 man-hours in total"]],
   who: "", location: "First floor: end of Wall 51 where it meets Wall 33, the end of Wall 33 where the beam runs to, and both ends of Wall 51",
-  work: d => `Breaking out 300 mm of concrete with a Kango at two locations on the first floor: at the end of Wall 51 where it meets Wall 33, and at the end of Wall 33, where a beam runs from the junction of Walls 51 and 33 to the end of Wall 33. The concrete was broken out so that the beam reinforcement could be tied in at each end. On Saturday 5 December 2026, from 08:00, a further 5 hours were spent breaking out concrete with a Kango at both ends of Wall 51, so that the beam reinforcement can run through the beam into the wall. As shown in the attached photographs. ${d}.`,
+  work: d => `Breaking out 300 mm of concrete with a Kango at two locations on the first floor: at the end of Wall 51 where it meets Wall 33, and at the end of Wall 33, where a beam runs from the junction of Walls 51 and 33 to the end of Wall 33. The concrete was broken out so that the beam reinforcement could be tied in at each end. On Saturday 5 December 2026, from 08:00, a further 5 hours were spent breaking out concrete with a Kango at both ends of Wall 51 (grid I, between grids 9 and 10, Zone 2), at the column junctions, so that the reinforcement of the 900 mm deep beam band at the top of Wall 51 can run through the beam into the wall, as detailed on SE-26024. As shown in the attached photographs. ${d}.`,
   det: {x_why: "Breaking out concrete so the beam reinforcement can be tied in is additional formwork work, outside NBF's agreed scope and price",
     x_co: "JJ Rhatigan",
     x_qty: "300 mm of concrete broken out at the end of Wall 51 (at Wall 33) and at the end of Wall 33 (Fri 4 Dec); concrete broken out at both ends of Wall 51 (Sat 5 Dec)",
     x_plant: "Kango",
+    x_zone: "Zone 2",
+    x_drg: "SE-26024 Rev 00 (Wall 51 elevation, 900 mm deep band at top of first floor lift, grids 9 to 10)",
     x_days: "05/12/2026 08:00 to 13:00"},
 }];
 async function seedVariations(){
@@ -4116,6 +4118,24 @@ async function patchBreakOut0412Sat(){
     rec.description = composeDet(v.work(v.days[0][3]), {...rec, ...kept, x_qty: v.det.x_qty, x_days: v.det.x_days});
     await queueRecordSave("dayworks", rec, [], []);
     await kvSet("fixBreakOut0412Sat", true);
+    if (S.view === "dayworks") render();
+  }catch(e){}
+}
+async function patchBreakOut0412Beam(){
+  try{
+    if (!RS("dayworks") || !RS("dayworks").list || await kvGet("fixBreakOut0412Beam")) return;
+    const K = KINDS.dayworks, v = VO_SEEDS.find(x => x.key === "voSeedW51W33BreakOut");
+    const r = mergedRecords("dayworks").find(x => x.id === v.ids[0]);
+    if (!r) return;
+    if (/SE-26024/.test(String(r.description || ""))){ await kvSet("fixBreakOut0412Beam", true); return; }
+    const rec = {};
+    K.textFields.forEach(k => rec[k] = r[k] == null ? "" : r[k]);
+    ["chippies","fixers","operatives"].forEach(k => rec[k] = +r[k] || 0);
+    const kept = {};
+    Object.entries(parseDet(r.description).det).forEach(([k, val]) => { if (val) kept["x_" + k] = val; });
+    rec.description = composeDet(v.work(v.days[0][3]), {...rec, ...kept, x_zone: v.det.x_zone, x_drg: v.det.x_drg, x_days: v.det.x_days});
+    await queueRecordSave("dayworks", rec, [], []);
+    await kvSet("fixBreakOut0412Beam", true);
     if (S.view === "dayworks") render();
   }catch(e){}
 }
