@@ -3515,6 +3515,15 @@ const VO_SEEDS = [{
     x_zone: "Zone 2",
     x_drg: "SE-10041 Rev 09 (second floor GA, beam B4 250 x 550 deep); SE-30041 Rev 04 section 11-11; SE-26016 and SE-26017 (Wall 33 elevations)",
     x_days: "05/12/2026 08:00 to 13:00"},
+}, {
+  // Tue 8 Dec 07:00-09:00, Victor Gudumac banking the tower crane: JJR banksman not in yet
+  key: "voSeedBanksmanVictor0812", ids: ["dw-vo-banksman-victor-0812"], photos: [], trade: "Fixer", whoName: "Victor Gudumac", crew: {fixers: 1},
+  days: [["2026-12-08", "07:00", "09:00", "Time: Tuesday 8 December 2026, 07:00 to 09:00, 2 hours, 1 operative (Victor Gudumac), 2 man-hours"]],
+  who: "victor", location: "Site: tower crane lifts for NBF",
+  work: d => `From 07:00 to 09:00 on Tuesday 8 December 2026 JJ Rhatigan had no banksman on site for the tower crane. Victor Gudumac, who holds a banksman ticket, acted as banksman for the tower crane so that NBF's lifts could go ahead, and was taken off his own work to do so. Providing a banksman for the tower crane is not NBF's work. As shown in the attached photographs. ${d}.`,
+  det: {x_why: "Providing a banksman for the tower crane is the main contractor's responsibility, not NBF's, and is outside NBF's agreed scope and price",
+    x_co: "JJ Rhatigan",
+    x_qty: "1 no. operative (Victor Gudumac, banksman ticket holder) acting as banksman for the tower crane, 07:00 to 09:00 (2 hours)"},
 }];
 async function seedVariations(){
   try{ if (S.voSeeding || !RS("dayworks") || !RS("dayworks").list || !(S.lads || []).length) return; }catch(e){ return; }
