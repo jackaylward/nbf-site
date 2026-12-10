@@ -3533,6 +3533,17 @@ const VO_SEEDS = [{
   det: {x_why: "Providing a banksman for the tower crane is the main contractor's responsibility, not NBF's, and is outside NBF's agreed scope and price",
     x_co: "JJ Rhatigan",
     x_qty: "1 no. operative (Victor Gudumac, banksman ticket holder) acting as banksman for the tower crane, 07:00 to 12:00 (5 hours)"},
+}, {
+  // Tue 8 Dec 07:00-10:00, Vitalie Nicoara: Kango break-out approx 750 x 300 from a MEWP for beam B6A, underside of second floor, Zone 3
+  key: "voSeedB6ABreakOut0812", ids: ["dw-vo-b6a-breakout-0812"], photos: [], whoName: "Vitalie Nicoara", crew: {operatives: 1},
+  days: [["2026-12-08", "07:00", "10:00", "Time: Tuesday 8 December 2026, 07:00 to 10:00, 3 hours, 1 operative (Vitalie Nicoara), 3 man-hours"]],
+  who: "", location: "Zone 3: beam B6A, underside of the second floor slab",
+  work: d => `Breaking out concrete with a Kango, working from a MEWP, to an area of approximately 750 x 300 mm for beam B6A at the underside of the second floor, Zone 3. As shown in the attached photographs. ${d}.`,
+  det: {x_why: "Breaking out concrete for beam B6A is additional formwork work, outside NBF's agreed scope and price",
+    x_zone: "Zone 3",
+    x_co: "JJ Rhatigan",
+    x_qty: "Concrete broken out to approx. 750 x 300 mm for beam B6A",
+    x_plant: "Kango, MEWP"},
 }];
 async function seedVariations(){
   try{ if (S.voSeeding || !RS("dayworks") || !RS("dayworks").list || !(S.lads || []).length) return; }catch(e){ return; }
