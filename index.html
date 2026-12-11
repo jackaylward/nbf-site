@@ -2759,7 +2759,7 @@ async function loadRecords(kind, quiet){
     cacheSet("records:" + kind, st.list);
     // moveSiteRecords() was a one-off and is switched off
     if (kind === "works") seedDailyRecords();
-    if (kind === "dayworks"){ unmoveLadderRecord(); seedVariations().then(patchWall70).then(patchFrameW33).then(oneOffFixes14Oct).then(seedCraneDelays).then(patchProtestDelay).then(rewordSeeded).then(rewordR115).then(patchInfill150).then(dropStaleRewords).then(stripValuingAll).then(kangoAll).then(patchB3bSteel).then(patchBoxOutsW13).then(patchKGuardLen).then(patchKGuardZ1).then(patchCorbelVictor).then(dropWall111Delay).then(patchShutterBeforeAfter).then(patchShutterDates).then(patchShutterQty).then(patchConcrete13Crew).then(patchCrane23End).then(patchCrane23AllDay).then(patchExpJoint24).then(patchCrane23Mobile).then(patchCrane23BlackHat).then(patchCrane23Day2).then(patchCrane23Wall51).then(patchCrane23Cages).then(patchBoltsCornel).then(patchCrane23Back).then(patchTower27End).then(patchTower27Second).then(patchCrane23Wed).then(patchMobile27Split).then(patchW41Plant).then(patchW41H25).then(patchTower30End).then(patchCrane23Short).then(patchBanksman01).then(patchBanksman01b).then(patchTower02Start).then(patchTower02Pour).then(patchTower02End).then(patchColumnFall).then(patchColumnBolts).then(patchColumnNoHardened).then(patchColumnC1).then(patchPlanks0412Time).then(dropBanksman0412).then(patchPlanks0412Crew).then(patchPlanks0412Loc).then(patchBreakOut0412Time).then(patchPlanks0412Names).then(patchPlanks0412Four).then(patchPlanks0412Placed).then(patchBreakOut0412Sat).then(patchBreakOut0412Beam).then(patchBreakOut0412W33).then(patchBreakOut0412B4).then(patchBanksman0912Hours).then(retryLockTimeouts); }
+    if (kind === "dayworks"){ unmoveLadderRecord(); seedVariations().then(patchWall70).then(patchFrameW33).then(oneOffFixes14Oct).then(seedCraneDelays).then(patchProtestDelay).then(rewordSeeded).then(rewordR115).then(patchInfill150).then(dropStaleRewords).then(stripValuingAll).then(kangoAll).then(patchB3bSteel).then(patchBoxOutsW13).then(patchKGuardLen).then(patchKGuardZ1).then(patchCorbelVictor).then(dropWall111Delay).then(patchShutterBeforeAfter).then(patchShutterDates).then(patchShutterQty).then(patchConcrete13Crew).then(patchCrane23End).then(patchCrane23AllDay).then(patchExpJoint24).then(patchCrane23Mobile).then(patchCrane23BlackHat).then(patchCrane23Day2).then(patchCrane23Wall51).then(patchCrane23Cages).then(patchBoltsCornel).then(patchCrane23Back).then(patchTower27End).then(patchTower27Second).then(patchCrane23Wed).then(patchMobile27Split).then(patchW41Plant).then(patchW41H25).then(patchTower30End).then(patchCrane23Short).then(patchBanksman01).then(patchBanksman01b).then(patchTower02Start).then(patchTower02Pour).then(patchTower02End).then(patchColumnFall).then(patchColumnBolts).then(patchColumnNoHardened).then(patchColumnC1).then(patchPlanks0412Time).then(dropBanksman0412).then(patchPlanks0412Crew).then(patchPlanks0412Loc).then(patchBreakOut0412Time).then(patchPlanks0412Names).then(patchPlanks0412Four).then(patchPlanks0412Placed).then(patchBreakOut0412Sat).then(patchBreakOut0412Beam).then(patchBreakOut0412W33).then(patchBreakOut0412B4).then(patchBanksman0912Hours).then(patchW43B6C).then(retryLockTimeouts); }
   }catch(e){
     st.loadFailed = !st.list;
     if (!quiet) connectionTrouble();
@@ -3557,12 +3557,14 @@ const VO_SEEDS = [{
   // Thu 10 Dec 07:00-17:00 (10 h), Vitalie Nicoara: 3 no. Kango break-outs from a MEWP for beams: corner of Wall 43 (approx 500 x 700) and either side of the corner of Wall 17
   key: "voSeedW43W17BreakOut1012", ids: ["dw-vo-w43-w17-breakout-1012"], photos: [], whoName: "Vitalie Nicoara", crew: {operatives: 1},
   days: [["2026-12-10", "07:00", "17:00", "Time: Thursday 10 December 2026, 07:00 to 17:00, 10 hours, 1 operative (Vitalie Nicoara), 10 man-hours"]],
-  who: "", location: "First floor: corner of Wall 43 (beam from Wall 43 to Wall 42), and either side of the corner of Wall 17",
-  work: d => `Breaking out concrete with a Kango, working from a MEWP, at 3 no. locations so that beams can be tied in: (1) the corner of Wall 43, approximately 500 x 700 mm, for the concrete beam running from Wall 43 to Wall 42; (2) and (3) either side of the corner of Wall 17, for a beam. All three break-outs took the full day. As shown in the attached photographs. ${d}.`,
+  who: "", location: "First floor, Zone 3: corner of Wall 43 (beam B6C), and either side of the corner of Wall 17",
+  work: d => `Breaking out concrete with a Kango, working from a MEWP, at 3 no. locations so that beams can be tied in: (1) the corner of Wall 43, approximately 500 x 700 mm, for beam B6C (200 x 750 mm deep reinforced concrete downstand beam); (2) and (3) either side of the corner of Wall 17, for a beam. All three break-outs took the full day. As shown in the attached photographs. ${d}.`,
   det: {x_why: "Breaking out concrete so beams can be tied in is additional formwork work, outside NBF's agreed scope and price",
     x_co: "JJ Rhatigan",
     x_qty: "3 no. break-outs: corner of Wall 43 (approx. 500 x 700 mm); either side of the corner of Wall 17 (2 no.)",
-    x_plant: "Kango, MEWP"},
+    x_plant: "Kango, MEWP",
+    x_zone: "Zone 3",
+    x_drg: "SE-10041 Rev 09 (beam B6C 200 x 750 deep); SE-16050 Rev 00 (B6 beam details)"},
 }];
 async function seedVariations(){
   try{ if (S.voSeeding || !RS("dayworks") || !RS("dayworks").list || !(S.lads || []).length) return; }catch(e){ return; }
@@ -4241,6 +4243,25 @@ async function patchBanksman0912Hours(){
     rec.description = composeDet(v.work(v.days[0][3]), {...rec, ...kept, x_qty: v.det.x_qty});
     await queueRecordSave("dayworks", rec, [], []);
     await kvSet("fixBanksman0912Hours", true);
+    if (S.view === "dayworks") render();
+  }catch(e){}
+}
+async function patchW43B6C(){
+  try{
+    if (!RS("dayworks") || !RS("dayworks").list || await kvGet("fixW43B6C")) return;
+    const K = KINDS.dayworks, v = VO_SEEDS.find(x => x.key === "voSeedW43W17BreakOut1012");
+    const r = mergedRecords("dayworks").find(x => x.id === v.ids[0]);
+    if (!r) return;
+    if (/B6C/.test(String(r.description || ""))){ await kvSet("fixW43B6C", true); return; }
+    const rec = {};
+    K.textFields.forEach(k => rec[k] = r[k] == null ? "" : r[k]);
+    ["chippies","fixers","operatives"].forEach(k => rec[k] = +r[k] || 0);
+    rec.location = v.location;
+    const kept = {};
+    Object.entries(parseDet(r.description).det).forEach(([k, val]) => { if (val) kept["x_" + k] = val; });
+    rec.description = composeDet(v.work(v.days[0][3]), {...rec, ...kept, x_zone: v.det.x_zone, x_drg: v.det.x_drg});
+    await queueRecordSave("dayworks", rec, [], []);
+    await kvSet("fixW43B6C", true);
     if (S.view === "dayworks") render();
   }catch(e){}
 }
