@@ -3575,6 +3575,16 @@ const VO_SEEDS = [{
     x_co: "JJ Rhatigan",
     x_qty: "2 no. bolts drilled and fixed into the end of Wall 12",
     x_plant: "Drill"},
+}, {
+  // Wed 16 Dec, 3 hours (time assumed 07:00-10:00), Oleg Sochirca: approx 1.5 m broken out with a Kango at the end of Wall 34 where it meets Wall 24, for a corbel
+  key: "voSeedW34Corbel1612", ids: ["dw-vo-w34-corbel-1612"], photos: [], whoName: "Oleg Sochirca", crew: {operatives: 1},
+  days: [["2026-12-16", "07:00", "10:00", "Time: Wednesday 16 December 2026, 3 hours, 1 operative (Oleg Sochirca), 3 man-hours"]],
+  who: "", location: "End of Wall 34 where it meets Wall 24 (corbel)",
+  work: d => `Breaking out approximately 1.5 m of concrete with a Kango at the end of Wall 34, where it meets Wall 24, for the corbel. As shown in the attached photographs. ${d}.`,
+  det: {x_why: "Breaking out concrete for the corbel is additional formwork work, outside NBF's agreed scope and price",
+    x_co: "JJ Rhatigan",
+    x_qty: "Approx. 1.5 m of concrete broken out at the end of Wall 34 (at Wall 24)",
+    x_plant: "Kango"},
 }];
 async function seedVariations(){
   try{ if (S.voSeeding || !RS("dayworks") || !RS("dayworks").list || !(S.lads || []).length) return; }catch(e){ return; }
