@@ -2759,7 +2759,7 @@ async function loadRecords(kind, quiet){
     cacheSet("records:" + kind, st.list);
     // moveSiteRecords() was a one-off and is switched off
     if (kind === "works") seedDailyRecords();
-    if (kind === "dayworks"){ unmoveLadderRecord(); seedVariations().then(patchWall70).then(patchFrameW33).then(oneOffFixes14Oct).then(seedCraneDelays).then(patchProtestDelay).then(rewordSeeded).then(rewordR115).then(patchInfill150).then(dropStaleRewords).then(stripValuingAll).then(kangoAll).then(patchB3bSteel).then(patchBoxOutsW13).then(patchKGuardLen).then(patchKGuardZ1).then(patchCorbelVictor).then(dropWall111Delay).then(patchShutterBeforeAfter).then(patchShutterDates).then(patchShutterQty).then(patchConcrete13Crew).then(patchCrane23End).then(patchCrane23AllDay).then(patchExpJoint24).then(patchCrane23Mobile).then(patchCrane23BlackHat).then(patchCrane23Day2).then(patchCrane23Wall51).then(patchCrane23Cages).then(patchBoltsCornel).then(patchCrane23Back).then(patchTower27End).then(patchTower27Second).then(patchCrane23Wed).then(patchMobile27Split).then(patchW41Plant).then(patchW41H25).then(patchTower30End).then(patchCrane23Short).then(patchBanksman01).then(patchBanksman01b).then(patchTower02Start).then(patchTower02Pour).then(patchTower02End).then(patchColumnFall).then(patchColumnBolts).then(patchColumnNoHardened).then(patchColumnC1).then(patchPlanks0412Time).then(dropBanksman0412).then(patchPlanks0412Crew).then(patchPlanks0412Loc).then(patchBreakOut0412Time).then(patchPlanks0412Names).then(patchPlanks0412Four).then(patchPlanks0412Placed).then(patchBreakOut0412Sat).then(patchBreakOut0412Beam).then(patchBreakOut0412W33).then(patchBreakOut0412B4).then(patchBanksman0912Hours).then(patchW43B6C).then(patchBanksman1112Day).then(patchW34Corbel).then(patchStoreRaftDrg).then(patchStoreRaftQty).then(patchW33BoltsDate).then(patchW33Bolts0800).then(patchSFZ2Props).then(patchSFZ2Date).then(retryLockTimeouts); }
+    if (kind === "dayworks"){ unmoveLadderRecord(); seedVariations().then(patchWall70).then(patchFrameW33).then(oneOffFixes14Oct).then(seedCraneDelays).then(patchProtestDelay).then(rewordSeeded).then(rewordR115).then(patchInfill150).then(dropStaleRewords).then(stripValuingAll).then(kangoAll).then(patchB3bSteel).then(patchBoxOutsW13).then(patchKGuardLen).then(patchKGuardZ1).then(patchCorbelVictor).then(dropWall111Delay).then(patchShutterBeforeAfter).then(patchShutterDates).then(patchShutterQty).then(patchConcrete13Crew).then(patchCrane23End).then(patchCrane23AllDay).then(patchExpJoint24).then(patchCrane23Mobile).then(patchCrane23BlackHat).then(patchCrane23Day2).then(patchCrane23Wall51).then(patchCrane23Cages).then(patchBoltsCornel).then(patchCrane23Back).then(patchTower27End).then(patchTower27Second).then(patchCrane23Wed).then(patchMobile27Split).then(patchW41Plant).then(patchW41H25).then(patchTower30End).then(patchCrane23Short).then(patchBanksman01).then(patchBanksman01b).then(patchTower02Start).then(patchTower02Pour).then(patchTower02End).then(patchColumnFall).then(patchColumnBolts).then(patchColumnNoHardened).then(patchColumnC1).then(patchPlanks0412Time).then(dropBanksman0412).then(patchPlanks0412Crew).then(patchPlanks0412Loc).then(patchBreakOut0412Time).then(patchPlanks0412Names).then(patchPlanks0412Four).then(patchPlanks0412Placed).then(patchBreakOut0412Sat).then(patchBreakOut0412Beam).then(patchBreakOut0412W33).then(patchBreakOut0412B4).then(patchBanksman0912Hours).then(patchW43B6C).then(patchBanksman1112Day).then(patchW34Corbel).then(patchStoreRaftDrg).then(patchStoreRaftQty).then(patchW33BoltsDate).then(patchW33Bolts0800).then(patchSFZ2Props).then(patchSFZ2Date).then(patchSFZ2Date01).then(retryLockTimeouts); }
   }catch(e){
     st.loadFailed = !st.list;
     if (!quiet) connectionTrouble();
@@ -3610,9 +3610,9 @@ const VO_SEEDS = [{
     x_qty: "2 no. bolts drilled and fixed into the top of Wall 33 (at Wall 66)",
     x_plant: "Drill"},
 }, {
-  // Thu 3 Dec 07:00-17:00, Mihai Roman and Peti Sandu: plywood (held with props) fixed up under the wider gaps between the Ducon precast planks, second floor Zone 2 (screed slab), from a MEWP
+  // Tue 1 Dec 07:00-17:00, Mihai Roman and Peti Sandu: plywood (held with props) fixed up under the wider gaps between the Ducon precast planks, second floor Zone 2 (screed slab), from a MEWP
   key: "voSeedInfillShutterSFZ2", ids: ["dw-vo-infill-shutter-sf-z2-0212"], photos: [], whoName: "Mihai Roman, Peti Sandu", crew: {chippies: 2},
-  days: [["2026-12-03", "07:00", "17:00", "Time: Thursday 3 December 2026, 07:00 to 17:00, 10 hours, 2 carpenters (Mihai Roman and Peti Sandu), 20 man-hours"]],
+  days: [["2026-12-01", "07:00", "17:00", "Time: Tuesday 1 December 2026, 07:00 to 17:00, 10 hours, 2 carpenters (Mihai Roman and Peti Sandu), 20 man-hours"]],
   who: "", location: "Second floor slab, Zone 2 (screed slab): underside of the gaps between the Ducon precast planks, where the gaps were wide enough to need shuttering",
   work: d => `Shuttering the underside of the gaps between the Ducon precast planks on the second floor, Zone 2, ahead of the screed. Plywood was cut to suit, fixed up tight to the underside of the planks wherever the gap was wide enough to need it, and held up with props, working from a MEWP. As shown in the attached photographs. ${d}.`,
   det: {x_zone: "Zone 2",
@@ -4468,6 +4468,25 @@ async function patchSFZ2Date(){
     rec.description = composeDet(v.work(v.days[0][3]), {...rec, ...kept, x_mats: "Plywood and props"});
     await queueRecordSave("dayworks", rec, [], []);
     await kvSet("fixSFZ2Date", true);
+    if (S.view === "dayworks") render();
+  }catch(e){}
+}
+async function patchSFZ2Date01(){
+  try{
+    if (!RS("dayworks") || !RS("dayworks").list || await kvGet("fixSFZ2Date01")) return;
+    const K = KINDS.dayworks, v = VO_SEEDS.find(x => x.key === "voSeedInfillShutterSFZ2");
+    const r = mergedRecords("dayworks").find(x => x.id === v.ids[0]);
+    if (!r) return;
+    if (r.date === "2026-12-01"){ await kvSet("fixSFZ2Date01", true); return; }
+    const rec = {};
+    K.textFields.forEach(k => rec[k] = r[k] == null ? "" : r[k]);
+    ["chippies","fixers","operatives"].forEach(k => rec[k] = +r[k] || 0);
+    rec.date = "2026-12-01"; rec.start = "07:00"; rec.end = "17:00";
+    const kept = {};
+    Object.entries(parseDet(r.description).det).forEach(([k, val]) => { if (val) kept["x_" + k] = val; });
+    rec.description = composeDet(v.work(v.days[0][3]), {...rec, ...kept, x_mats: "Plywood and props"});
+    await queueRecordSave("dayworks", rec, [], []);
+    await kvSet("fixSFZ2Date01", true);
     if (S.view === "dayworks") render();
   }catch(e){}
 }
