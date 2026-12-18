@@ -3585,6 +3585,18 @@ const VO_SEEDS = [{
     x_co: "JJ Rhatigan",
     x_qty: "Approx. 1.5 m of concrete broken out for the Wall 34 corbel, where it meets Wall 24",
     x_plant: "Kango"},
+}, {
+  // Wed 16 Dec 12:00-17:00 Victor Gudumac + Calvin Aitken, Thu 17 Dec 07:00-17:00 Victor Gudumac: tying steel for the external store raft (JJR email, Darragh Gavigan, 16 Dec, just over 1 t)
+  // Crew of 1 with the second man's Wednesday hours listed as an extra line, so the app counts 5 + 5 + 10 = 20 man-hours
+  key: "voSeedStoreRaft1612", ids: ["dw-vo-store-raft-1612"], photos: [], trade: "Fixer", whoName: "Victor Gudumac, Calvin Aitken", crew: {fixers: 1},
+  days: [["2026-12-16", "12:00", "17:00", "Time: Wednesday 16 December 2026, 12:00 to 17:00, 5 hours, 2 steel fixers (Victor Gudumac, Calvin Aitken), 10 man-hours; Thursday 17 December 2026, 07:00 to 17:00, full day, 10 hours, 1 steel fixer (Victor Gudumac), 10 man-hours; 20 man-hours in total"]],
+  who: "victor", location: "External store raft",
+  work: d => `Tying the reinforcement for the external store raft, as requested by JJ Rhatigan and to the drawings and bar schedule issued by JJ Rhatigan. The raft contains just over 1 tonne of steel. As shown in the attached photographs. ${d}.`,
+  det: {x_why: "The external store raft is not part of NBF's package; tying its reinforcement is additional work, outside NBF's agreed scope and price",
+    x_co: "JJ Rhatigan",
+    x_drg: "External store raft drawing and bar schedule (OCSC 61681V_L00224, sheet ending 060), issued by JJ Rhatigan on 16 December 2026",
+    x_qty: "Just over 1 tonne of reinforcement tied (external store raft)",
+    x_days: "16/12/2026 12:00 to 17:00 (Calvin Aitken); 17/12/2026 07:00 to 17:00 (Victor Gudumac)"},
 }];
 async function seedVariations(){
   try{ if (S.voSeeding || !RS("dayworks") || !RS("dayworks").list || !(S.lads || []).length) return; }catch(e){ return; }
