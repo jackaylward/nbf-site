@@ -3645,6 +3645,17 @@ const VO_SEEDS = [{
     x_co: "JJ Rhatigan",
     x_qty: "Top of Wall 9 broken out where it meets Wall 27, as shown in the attached photographs",
     x_plant: "Kango"},
+}, {
+  // Wed 9 Dec (time assumed 07:00-08:00), 1 hour, Vitalie Nicoara: red K-guard put up along the slab edge, second floor Zone 2, along Wall 33, approx. 6 m
+  key: "voSeedKGuardW33SF0912", ids: ["dw-vo-kguard-w33-sf-0912"], photos: [], whoName: "Vitalie Nicoara", crew: {operatives: 1},
+  days: [["2026-12-09", "07:00", "08:00", "Time: Wednesday 9 December 2026, 07:00 to 08:00, 1 hour, 1 general operative (Vitalie Nicoara), 1 man-hour"]],
+  who: "", location: "Second floor slab, Zone 2: slab edge along Wall 33",
+  work: d => `Putting up red K-guard edge protection barriers along the open edge of the second floor slab in Zone 2, along Wall 33, approximately 6 m long, to protect the slab edge. As shown in the attached photographs. ${d}.`,
+  det: {x_zone: "Zone 2",
+    x_why: "Edge protection to the open slab edge is not formwork, steel fixing or concrete placing. It is outside NBF's agreed scope and price",
+    x_co: "JJ Rhatigan",
+    x_qty: "Red K-guard barriers along the slab edge, second floor Zone 2, along Wall 33: approx. 6 m",
+    x_plant: "Hand tools"},
 }];
 async function seedVariations(){
   try{ if (S.voSeeding || !RS("dayworks") || !RS("dayworks").list || !(S.lads || []).length) return; }catch(e){ return; }
