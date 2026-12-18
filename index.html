@@ -3635,6 +3635,16 @@ const VO_SEEDS = [{
     x_qty: "Gaps between the precast planks, second floor Zone 2, as shown in the attached photographs",
     x_mats: "Mortar from the site mortar bin",
     x_plant: "Mortar bin, barrow, pointing trowel"},
+}, {
+  // Wed 9 Dec 10:00-15:00, Oleg Sochirca: top of Wall 9 broken out with a Kango where it meets Wall 27, so the corbel beam steel can run into it (Wall 26 corbel carrying the precast planks)
+  key: "voSeedW9BreakOut0912", ids: ["dw-vo-w9-breakout-0912"], photos: [], whoName: "Oleg Sochirca", crew: {operatives: 1},
+  days: [["2026-12-09", "10:00", "15:00", "Time: Wednesday 9 December 2026, 10:00 to 15:00, 5 hours, 1 general operative (Oleg Sochirca), 5 man-hours"]],
+  who: "", location: "Top of Wall 9, where it meets Wall 27 (Wall 26 corbel beam)",
+  work: d => `Breaking out the concrete at the top of Wall 9, where it meets Wall 27, with a Kango, so that the steel of the corbel beam can run into Wall 9. The corbel on Wall 26 carries the precast planks. As shown in the attached photographs. ${d}.`,
+  det: {x_why: "Breaking out concrete at the top of Wall 9 for the corbel beam steel is additional formwork work, outside NBF's agreed scope and price",
+    x_co: "JJ Rhatigan",
+    x_qty: "Top of Wall 9 broken out where it meets Wall 27, as shown in the attached photographs",
+    x_plant: "Kango"},
 }];
 async function seedVariations(){
   try{ if (S.voSeeding || !RS("dayworks") || !RS("dayworks").list || !(S.lads || []).length) return; }catch(e){ return; }
