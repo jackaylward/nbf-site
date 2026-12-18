@@ -2759,7 +2759,7 @@ async function loadRecords(kind, quiet){
     cacheSet("records:" + kind, st.list);
     // moveSiteRecords() was a one-off and is switched off
     if (kind === "works") seedDailyRecords();
-    if (kind === "dayworks"){ unmoveLadderRecord(); seedVariations().then(patchWall70).then(patchFrameW33).then(oneOffFixes14Oct).then(seedCraneDelays).then(patchProtestDelay).then(rewordSeeded).then(rewordR115).then(patchInfill150).then(dropStaleRewords).then(stripValuingAll).then(kangoAll).then(patchB3bSteel).then(patchBoxOutsW13).then(patchKGuardLen).then(patchKGuardZ1).then(patchCorbelVictor).then(dropWall111Delay).then(patchShutterBeforeAfter).then(patchShutterDates).then(patchShutterQty).then(patchConcrete13Crew).then(patchCrane23End).then(patchCrane23AllDay).then(patchExpJoint24).then(patchCrane23Mobile).then(patchCrane23BlackHat).then(patchCrane23Day2).then(patchCrane23Wall51).then(patchCrane23Cages).then(patchBoltsCornel).then(patchCrane23Back).then(patchTower27End).then(patchTower27Second).then(patchCrane23Wed).then(patchMobile27Split).then(patchW41Plant).then(patchW41H25).then(patchTower30End).then(patchCrane23Short).then(patchBanksman01).then(patchBanksman01b).then(patchTower02Start).then(patchTower02Pour).then(patchTower02End).then(patchColumnFall).then(patchColumnBolts).then(patchColumnNoHardened).then(patchColumnC1).then(patchPlanks0412Time).then(dropBanksman0412).then(patchPlanks0412Crew).then(patchPlanks0412Loc).then(patchBreakOut0412Time).then(patchPlanks0412Names).then(patchPlanks0412Four).then(patchPlanks0412Placed).then(patchBreakOut0412Sat).then(patchBreakOut0412Beam).then(patchBreakOut0412W33).then(patchBreakOut0412B4).then(patchBanksman0912Hours).then(patchW43B6C).then(patchBanksman1112Day).then(patchW34Corbel).then(patchStoreRaftDrg).then(patchStoreRaftQty).then(retryLockTimeouts); }
+    if (kind === "dayworks"){ unmoveLadderRecord(); seedVariations().then(patchWall70).then(patchFrameW33).then(oneOffFixes14Oct).then(seedCraneDelays).then(patchProtestDelay).then(rewordSeeded).then(rewordR115).then(patchInfill150).then(dropStaleRewords).then(stripValuingAll).then(kangoAll).then(patchB3bSteel).then(patchBoxOutsW13).then(patchKGuardLen).then(patchKGuardZ1).then(patchCorbelVictor).then(dropWall111Delay).then(patchShutterBeforeAfter).then(patchShutterDates).then(patchShutterQty).then(patchConcrete13Crew).then(patchCrane23End).then(patchCrane23AllDay).then(patchExpJoint24).then(patchCrane23Mobile).then(patchCrane23BlackHat).then(patchCrane23Day2).then(patchCrane23Wall51).then(patchCrane23Cages).then(patchBoltsCornel).then(patchCrane23Back).then(patchTower27End).then(patchTower27Second).then(patchCrane23Wed).then(patchMobile27Split).then(patchW41Plant).then(patchW41H25).then(patchTower30End).then(patchCrane23Short).then(patchBanksman01).then(patchBanksman01b).then(patchTower02Start).then(patchTower02Pour).then(patchTower02End).then(patchColumnFall).then(patchColumnBolts).then(patchColumnNoHardened).then(patchColumnC1).then(patchPlanks0412Time).then(dropBanksman0412).then(patchPlanks0412Crew).then(patchPlanks0412Loc).then(patchBreakOut0412Time).then(patchPlanks0412Names).then(patchPlanks0412Four).then(patchPlanks0412Placed).then(patchBreakOut0412Sat).then(patchBreakOut0412Beam).then(patchBreakOut0412W33).then(patchBreakOut0412B4).then(patchBanksman0912Hours).then(patchW43B6C).then(patchBanksman1112Day).then(patchW34Corbel).then(patchStoreRaftDrg).then(patchStoreRaftQty).then(patchW33BoltsDate).then(retryLockTimeouts); }
   }catch(e){
     st.loadFailed = !st.list;
     if (!quiet) connectionTrouble();
@@ -3602,7 +3602,7 @@ const VO_SEEDS = [{
 }, {
   // Fri 18 Dec (date and time assumed 07:00-08:00), 1 hour, Vitalie Nicoara: 2 no. bolts drilled and fixed into the top of Wall 33 at its end where it meets Wall 66, for a steel beam
   key: "voSeedW33Bolts1812", ids: ["dw-vo-w33-bolts-1812"], photos: [], whoName: "Vitalie Nicoara", crew: {operatives: 1},
-  days: [["2026-12-18", "07:00", "08:00", "Time: Friday 18 December 2026, 1 hour, 1 operative (Vitalie Nicoara), 1 man-hour"]],
+  days: [["2026-12-08", "12:00", "13:00", "Time: Tuesday 8 December 2026, 12:00 to 13:00, 1 hour, 1 operative (Vitalie Nicoara), 1 man-hour"]],
   who: "", location: "Top of Wall 33, at its end where it meets Wall 66 (steel beam bearing)",
   work: d => `2 no. bolts drilled and fixed into the top of Wall 33, at its end where it meets Wall 66, for a steel beam. As shown in the attached photographs. ${d}.`,
   det: {x_why: "Drilling and fixing bolts for a steel beam is not formwork and is outside NBF's agreed scope and price",
@@ -4380,6 +4380,25 @@ async function patchStoreRaftQty(){
     rec.description = composeDet(v.work(v.days[0][3]), {...rec, ...kept, x_drg: v.det.x_drg, x_qty: v.det.x_qty, x_how: v.det.x_how, x_by: v.det.x_by, x_days: v.det.x_days});
     await queueRecordSave("dayworks", rec, [], []);
     await kvSet("fixStoreRaftQty", true);
+    if (S.view === "dayworks") render();
+  }catch(e){}
+}
+async function patchW33BoltsDate(){
+  try{
+    if (!RS("dayworks") || !RS("dayworks").list || await kvGet("fixW33BoltsDate")) return;
+    const K = KINDS.dayworks, v = VO_SEEDS.find(x => x.key === "voSeedW33Bolts1812");
+    const r = mergedRecords("dayworks").find(x => x.id === v.ids[0]);
+    if (!r) return;
+    if (r.date === "2026-12-08"){ await kvSet("fixW33BoltsDate", true); return; }
+    const rec = {};
+    K.textFields.forEach(k => rec[k] = r[k] == null ? "" : r[k]);
+    ["chippies","fixers","operatives"].forEach(k => rec[k] = +r[k] || 0);
+    rec.date = "2026-12-08"; rec.start = "12:00"; rec.end = "13:00";
+    const kept = {};
+    Object.entries(parseDet(r.description).det).forEach(([k, val]) => { if (val) kept["x_" + k] = val; });
+    rec.description = composeDet(v.work(v.days[0][3]), {...rec, ...kept});
+    await queueRecordSave("dayworks", rec, [], []);
+    await kvSet("fixW33BoltsDate", true);
     if (S.view === "dayworks") render();
   }catch(e){}
 }
